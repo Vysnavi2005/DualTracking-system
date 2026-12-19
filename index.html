@@ -3,1195 +3,936 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Bus Pro</title>
+<title>Smart Bus Pro 2</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
-:root {
-  --bg:#06090f; --surface:#0d1422; --surface2:#111827;
-  --border:rgba(56,189,248,0.18); --border-bright:rgba(56,189,248,0.45);
-  --accent:#38bdf8; --accent2:#0ea5e9;
-  --green:#22d3a0; --orange:#fb923c; --red:#f87171;
-  --text:#e2e8f0; --text-muted:#64748b; --text-dim:#334155;
-  --font:'Space Grotesk',sans-serif; --mono:'JetBrains Mono',monospace;
-  --radius:10px; --radius-lg:14px;
+:root{
+  --bg:#06090f;--surface:#0d1422;--surface2:#111827;
+  --border:rgba(56,189,248,.18);--border-bright:rgba(56,189,248,.45);
+  --accent:#38bdf8;--accent2:#0ea5e9;--green:#22d3a0;--orange:#fb923c;--red:#f87171;--purple:#a78bfa;
+  --text:#e2e8f0;--muted:#64748b;--dim:#334155;
+  --font:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace;--r:10px;--rl:14px;
 }
-*{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;min-height:100vh;}
-
-.page{display:none;}
-.page.active{display:block;}
-
-#loginPage{display:flex;justify-content:center;align-items:center;height:100vh;background:var(--bg);}
-.login-card{
-  background:var(--surface);border:1px solid var(--border-bright);
-  border-radius:var(--radius-lg);padding:36px 32px;width:360px;
-  display:flex;flex-direction:column;gap:14px;
-}
-.login-card h2{text-align:center;font-size:22px;font-weight:600;color:var(--accent);}
-.login-sub{text-align:center;font-size:12px;color:var(--text-muted);margin-top:-6px;}
-.login-msg{font-size:12px;text-align:center;color:var(--red);min-height:16px;}
-.login-msg.ok{color:var(--green);}
-.role-row{display:flex;gap:8px;}
-.role-btn{
-  flex:1;padding:9px;border-radius:8px;border:1px solid var(--border);
-  background:var(--surface2);color:var(--text-muted);cursor:pointer;
-  font-family:var(--font);font-size:13px;transition:all 0.2s;text-align:center;
-}
-.role-btn.selected{border-color:var(--accent2);background:rgba(14,165,233,0.12);color:var(--accent);}
-.divider{border:none;border-top:1px solid var(--border);margin:2px 0;}
-
-.btn{padding:10px 20px;border-radius:var(--radius);font-family:var(--font);font-size:14px;font-weight:500;cursor:pointer;transition:all 0.2s;border:none;}
-.btn-primary{background:var(--accent2);color:#fff;}
-.btn-primary:hover{background:var(--accent);}
-.btn-ghost{background:transparent;border:1px solid var(--border-bright);color:var(--accent);}
-.btn-ghost:hover{background:rgba(56,189,248,0.08);}
-.btn-danger{background:rgba(248,113,113,0.15);border:1px solid rgba(248,113,113,0.4);color:var(--red);}
-.btn-danger:hover{background:rgba(248,113,113,0.25);}
-.btn-sm{padding:6px 14px;font-size:12px;border-radius:7px;}
-.btn-xs{padding:4px 10px;font-size:11px;border-radius:6px;}
-.btn-full{width:100%;}
-
-.form-input,.form-select{
-  background:var(--surface2);border:1px solid var(--border);border-radius:8px;
-  color:var(--text);padding:9px 12px;font-family:var(--font);font-size:13px;width:100%;
-  transition:border-color 0.2s;
-}
-.form-input:focus,.form-select:focus{outline:none;border-color:var(--accent2);}
-.form-select option{background:var(--surface2);}
-.form-label{font-size:11px;color:var(--text-muted);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:4px;display:block;}
-.form-group{display:flex;flex-direction:column;gap:4px;}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.form-grid.three{grid-template-columns:1fr 1fr 1fr;}
-.form-group.full{grid-column:1/-1;}
-.form-actions{display:flex;gap:10px;margin-top:10px;}
-
-.topbar{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:12px 20px;background:var(--surface);
-  border-bottom:1px solid var(--border);position:sticky;top:0;z-index:999;
-}
-.topbar-brand{display:flex;align-items:center;gap:10px;}
-.topbar-brand-name{font-size:16px;font-weight:600;color:var(--accent);}
-.topbar-badge{font-size:11px;background:rgba(56,189,248,0.15);color:var(--accent);padding:3px 8px;border-radius:20px;border:1px solid var(--border);}
-.topbar-right{display:flex;align-items:center;gap:10px;}
-.user-pill{font-size:12px;color:var(--text-muted);font-family:var(--mono);}
-
-.content{padding:16px 20px;display:flex;flex-direction:column;gap:16px;}
-.section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 20px;}
-.section-title{
-  font-size:13px;font-weight:600;color:var(--text-muted);letter-spacing:0.8px;
-  text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px;
-}
-.section-title::before{content:'';display:block;width:3px;height:14px;background:var(--accent2);border-radius:2px;}
-
-.ctrl-bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;background:var(--surface2);border-bottom:1px solid var(--border);}
-
-.tele-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
-.tele-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;}
-.tele-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:6px;}
-.tele-val{font-size:22px;font-weight:600;font-family:var(--mono);color:var(--accent);}
-.tele-unit{font-size:11px;color:var(--text-muted);margin-top:2px;}
-
-.stat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;}
-.stat-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center;}
-.stat-card.active{border-color:var(--green);}
-.stat-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;}
-.stat-val{font-size:20px;font-weight:600;font-family:var(--mono);}
-.stat-sub{font-size:10px;color:var(--text-muted);margin-top:3px;}
-
-#driverMap,#passengerMap{height:320px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);}
-
-.table-wrap{overflow-x:auto;border-radius:var(--radius);}
-table{width:100%;border-collapse:collapse;font-size:13px;}
-thead tr{background:var(--surface2);}
-th{padding:10px 12px;text-align:left;font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;font-weight:500;border-bottom:1px solid var(--border);}
-td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text);}
-tbody tr:hover{background:rgba(56,189,248,0.04);}
-tbody tr:last-child td{border-bottom:none;}
-.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;}
-.badge-green{background:rgba(34,211,160,0.12);color:var(--green);border:1px solid rgba(34,211,160,0.3);}
-.badge-orange{background:rgba(251,146,60,0.12);color:var(--orange);border:1px solid rgba(251,146,60,0.3);}
-.badge-red{background:rgba(248,113,113,0.12);color:var(--red);border:1px solid rgba(248,113,113,0.3);}
-.ticket-code{font-family:var(--mono);font-size:11px;color:var(--accent);}
-
-.bus-outline{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:20px;max-width:480px;margin:0 auto;}
-.bus-hdr{text-align:center;font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:16px;}
-.seat-rows{display:flex;flex-direction:column;gap:8px;}
-.seat-row{display:flex;gap:8px;justify-content:center;align-items:center;}
-.aisle{width:28px;}
-.seat-btn{
-  width:42px;height:36px;border-radius:8px 8px 4px 4px;font-size:10px;
-  font-family:var(--mono);font-weight:500;border:1px solid var(--border);
-  display:flex;align-items:center;justify-content:center;
-}
-.seat-free{background:rgba(34,211,160,0.1);color:var(--green);border-color:rgba(34,211,160,0.3);}
-.seat-booked{background:rgba(251,146,60,0.15);color:var(--orange);border-color:rgba(251,146,60,0.4);}
-.seat-legend{display:flex;gap:20px;justify-content:center;margin-top:14px;font-size:11px;color:var(--text-muted);}
-.legend-dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;}
-
-.cam-wrap{position:relative;width:100%;max-width:420px;margin:0 auto;}
-.cam-video{width:100%;height:240px;object-fit:cover;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface2);display:block;}
-.cam-overlay{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:var(--radius);pointer-events:none;}
-.cam-msg{text-align:center;font-size:12px;color:var(--text-muted);margin-top:8px;}
-.face-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(34,211,160,0.12);border:1px solid rgba(34,211,160,0.3);color:var(--green);padding:4px 12px;border-radius:20px;font-size:12px;margin-top:6px;}
-
-.chat-box{height:220px;overflow-y:auto;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;}
-.chat-msg{display:flex;flex-direction:column;gap:2px;}
-.chat-msg-author{font-size:10px;color:var(--text-muted);}
-.chat-msg-body{background:rgba(56,189,248,0.1);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:0 10px 10px 10px;font-size:13px;display:inline-block;max-width:80%;}
-.chat-msg-body.own{background:rgba(14,165,233,0.18);border-color:rgba(14,165,233,0.35);border-radius:10px 0 10px 10px;}
-.chat-input-row{display:flex;gap:8px;}
-.chat-input-row input{flex:1;}
-
-.map-link-box{display:flex;flex-direction:column;gap:14px;align-items:center;padding:20px 0;}
-.map-link-result{display:none;width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;word-break:break-all;}
-.map-link-result a{color:var(--accent);font-size:13px;font-family:var(--mono);}
-.map-link-coords{font-size:11px;color:var(--text-muted);margin-top:6px;}
-.map-link-status{font-size:12px;color:var(--text-muted);text-align:center;}
-.map-link-status.ok{color:var(--green);}
-.map-link-status.err{color:var(--red);}
-.copy-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(34,211,160,0.1);border:1px solid rgba(34,211,160,0.3);color:var(--green);padding:4px 14px;border-radius:20px;font-size:12px;cursor:pointer;margin-top:8px;border:none;}
-.copy-pill:hover{background:rgba(34,211,160,0.18);}
-
-.p-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;}
-.p-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;display:flex;flex-direction:column;gap:8px;}
-.p-card-avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--surface);border:2px solid var(--border-bright);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--accent);flex-shrink:0;}
-.p-card-name{font-size:14px;font-weight:600;}
-.p-card-sub{font-size:11px;color:var(--text-muted);}
-
-.photo-preview{width:80px;height:80px;border-radius:var(--radius);object-fit:cover;border:1px solid var(--border-bright);display:none;margin-top:4px;}
-
-.alert-bar{display:none;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.35);color:var(--red);padding:8px 16px;font-size:13px;font-weight:500;text-align:center;}
-.speed-warn{display:none;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.4);border-radius:var(--radius);padding:10px 14px;color:var(--red);font-size:13px;font-weight:500;margin-bottom:10px;}
-
-#busCanvasWrap{width:100%;height:220px;border-radius:var(--radius);overflow:hidden;background:var(--bg);}
-#busCanvas{width:100%;height:100%;}
-
-.search-row{display:flex;gap:10px;margin-bottom:14px;align-items:center;}
-.search-row input{flex:1;}
-
-::-webkit-scrollbar{width:5px;height:5px;}
-::-webkit-scrollbar-track{background:transparent;}
-::-webkit-scrollbar-thumb{background:var(--text-dim);border-radius:10px;}
-
-.empty{text-align:center;color:var(--text-muted);padding:30px 0;font-size:13px;}
-
-#faceStatus{font-size:11px;color:var(--text-muted);margin-top:4px;text-align:center;}
-#faceStatus.ok{color:var(--green);}
-
-.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:8px;}
-.tab{padding:7px 16px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--text-muted);border:1px solid transparent;transition:all 0.2s;}
-.tab.active{background:rgba(14,165,233,0.12);color:var(--accent);border-color:var(--border);}
-.tab-panel{display:none;}
-.tab-panel.active{display:block;}
-
-@media(max-width:700px){
-  .tele-grid,.stat-grid{grid-template-columns:repeat(2,1fr);}
-  .form-grid,.form-grid.three{grid-template-columns:1fr;}
-  .p-cards{grid-template-columns:1fr;}
-}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+.page{display:none}
+#loginPage{display:flex;justify-content:center;align-items:center;min-height:100vh;padding:16px}
+.login-card{background:var(--surface);border:1px solid var(--border-bright);border-radius:var(--rl);padding:34px 30px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+.login-card h2{text-align:center;font-size:22px;font-weight:600;color:var(--accent)}
+.login-sub{text-align:center;font-size:12px;color:var(--muted);margin-top:-6px}
+.login-msg{font-size:12px;text-align:center;color:var(--red);min-height:16px}
+.login-msg.ok{color:var(--green)}
+.role-row{display:flex;gap:8px}
+.role-btn{flex:1;padding:9px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer;font-size:13px;text-align:center;transition:.2s}
+.role-btn.selected{border-color:var(--accent2);background:rgba(14,165,233,.12);color:var(--accent)}
+.btn{padding:10px 20px;border-radius:var(--r);font-family:var(--font);font-size:14px;font-weight:500;cursor:pointer;transition:.2s;border:none;color:var(--text)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--accent2);color:#fff}.btn-primary:hover{background:var(--accent)}
+.btn-ghost{background:transparent;border:1px solid var(--border-bright);color:var(--accent)}.btn-ghost:hover{background:rgba(56,189,248,.08)}
+.btn-danger{background:rgba(248,113,113,.15);border:1px solid rgba(248,113,113,.4);color:var(--red)}.btn-danger:hover{background:rgba(248,113,113,.25)}
+.btn-ok{background:rgba(34,211,160,.14);border:1px solid rgba(34,211,160,.4);color:var(--green)}.btn-ok:hover{background:rgba(34,211,160,.24)}
+.btn-sm{padding:6px 14px;font-size:12px;border-radius:7px}
+.btn-xs{padding:3px 9px;font-size:11px;border-radius:6px}
+.btn-full{width:100%}
+.form-input,.form-select{background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 12px;font-family:var(--font);font-size:13px;width:100%;transition:border-color .2s}
+.form-input:focus,.form-select:focus{outline:none;border-color:var(--accent2)}
+.form-select option{background:var(--surface2)}
+.form-label{font-size:11px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px;display:block}
+.form-group{display:flex;flex-direction:column;gap:2px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-group.full{grid-column:1/-1}
+.form-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:999;gap:10px;flex-wrap:wrap}
+.topbar-brand{display:flex;align-items:center;gap:10px}
+.brand-name{font-size:16px;font-weight:600;color:var(--accent)}
+.topbar-badge{font-size:11px;background:rgba(56,189,248,.15);color:var(--accent);padding:3px 8px;border-radius:20px;border:1px solid var(--border)}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.user-pill{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.live-dot{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--green)}
+.live-dot::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.4s infinite}
+.live-dot.off{color:var(--red)}.live-dot.off::before{background:var(--red);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,211,160,.6)}100%{box-shadow:0 0 0 8px rgba(34,211,160,0)}}
+.ctrl-bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.content{padding:16px 20px;display:flex;flex-direction:column;gap:16px;max-width:1400px;margin:0 auto}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:16px 20px}
+.section-title{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';display:block;width:3px;height:14px;background:var(--accent2);border-radius:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.stat-card,.tele-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:12px}
+.stat-card{text-align:center}
+.stat-label,.tele-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+.stat-val{font-size:20px;font-weight:600;font-family:var(--mono)}
+.stat-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.tele-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tele-val{font-size:22px;font-weight:600;font-family:var(--mono);color:var(--accent)}
+.tele-unit{font-size:11px;color:var(--muted);margin-top:2px}
+#driverMap,#passengerMap{height:360px;border-radius:var(--r);overflow:hidden;border:1px solid var(--border)}
+.bus-icon{font-size:26px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.table-wrap{overflow-x:auto;border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:var(--surface2)}
+th{padding:10px 12px;text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:500;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:hover{background:rgba(56,189,248,.04)}
+tbody tr:last-child td{border-bottom:none}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.badge-green{background:rgba(34,211,160,.12);color:var(--green);border:1px solid rgba(34,211,160,.3)}
+.badge-orange{background:rgba(251,146,60,.12);color:var(--orange);border:1px solid rgba(251,146,60,.3)}
+.badge-red{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.3)}
+.badge-blue{background:rgba(56,189,248,.12);color:var(--accent);border:1px solid rgba(56,189,248,.3)}
+.badge-gray{background:rgba(100,116,139,.15);color:var(--muted);border:1px solid rgba(100,116,139,.3)}
+.mono{font-family:var(--mono);font-size:11px;color:var(--accent)}
+.row-actions{display:flex;gap:4px;flex-wrap:wrap}
+.bus-outline{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:18px;max-width:340px;margin:0 auto}
+.bus-hdr{text-align:center;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px}
+.seat-rows{display:flex;flex-direction:column;gap:7px}
+.seat-row{display:flex;gap:8px;justify-content:center}
+.aisle{width:24px}
+.seat-btn{width:42px;height:34px;border-radius:8px 8px 4px 4px;font-size:10px;font-family:var(--mono);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;user-select:none}
+.seat-free{background:rgba(34,211,160,.1);color:var(--green);border-color:rgba(34,211,160,.3)}
+.seat-booked{background:rgba(251,146,60,.15);color:var(--orange);border-color:rgba(251,146,60,.4)}
+.seat-boarded{background:rgba(248,113,113,.15);color:var(--red);border-color:rgba(248,113,113,.4)}
+.seat-mine{background:rgba(167,139,250,.2);color:var(--purple);border-color:rgba(167,139,250,.6)}
+.seat-selected{background:rgba(56,189,248,.3);color:#fff;border-color:var(--accent)}
+.clickable .seat-free{cursor:pointer}.clickable .seat-free:hover{background:rgba(34,211,160,.25)}
+.seat-legend{display:flex;gap:12px;justify-content:center;margin-top:12px;font-size:10px;color:var(--muted);flex-wrap:wrap}
+.legend-dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:4px}
+.cam-wrap{position:relative;width:100%;max-width:440px;margin:0 auto;aspect-ratio:4/3;background:var(--surface2);border-radius:var(--r);border:1px solid var(--border);overflow:hidden}
+.cam-wrap video,.cam-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.cam-msg{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+.face-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(34,211,160,.12);border:1px solid rgba(34,211,160,.3);color:var(--green);padding:4px 12px;border-radius:20px;font-size:12px}
+.chat-box{height:260px;overflow-y:auto;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.chat-msg{display:flex;flex-direction:column;gap:2px}
+.chat-author{font-size:10px;color:var(--muted)}
+.chat-body{background:rgba(56,189,248,.1);border:1px solid var(--border);padding:7px 12px;border-radius:0 10px 10px 10px;font-size:13px;display:inline-block;max-width:80%;word-break:break-word}
+.chat-body.own{background:rgba(14,165,233,.18);border-color:rgba(14,165,233,.35);border-radius:10px 0 10px 10px}
+.chat-sys{align-self:center;font-size:11px;color:var(--orange);background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.25);padding:3px 12px;border-radius:20px}
+.chat-input-row,.search-row{display:flex;gap:8px;align-items:center}
+.search-row{margin-bottom:12px;flex-wrap:wrap}
+.search-row input{flex:1;min-width:140px}.search-row select{width:auto}
+.tabs{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--border);background:var(--surface);overflow-x:auto}
+.tab{padding:8px 16px;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px;color:var(--muted);border:1px solid transparent;border-bottom:none;white-space:nowrap}
+.tab.active{background:var(--bg);color:var(--accent);border-color:var(--border)}
+.tab-panel{display:none;flex-direction:column;gap:16px}
+.tab-panel.active{display:flex}
+.toast-wrap{position:fixed;top:70px;right:14px;z-index:5000;display:flex;flex-direction:column;gap:8px;max-width:340px}
+.toast{background:var(--surface);border:1px solid var(--border-bright);border-left-width:4px;border-radius:8px;padding:10px 14px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:slide .25s}
+.toast.ok{border-left-color:var(--green)}.toast.warn{border-left-color:var(--orange)}.toast.err{border-left-color:var(--red)}.toast.info{border-left-color:var(--accent)}
+@keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:6000;padding:16px}
+.modal-bg.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border-bright);border-radius:var(--rl);padding:22px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px}
+.ticket-line{display:flex;justify-content:space-between;font-size:13px;border-bottom:1px dashed var(--border);padding:5px 0}
+.ticket-line span:first-child{color:var(--muted)}
+.qr-box{background:#fff;border-radius:10px;padding:10px;display:flex;justify-content:center;margin:6px auto;width:fit-content;min-height:60px}
+.timeline{display:flex;align-items:flex-start;overflow-x:auto;padding:10px 4px}
+.tl-stop{flex:1;min-width:92px;text-align:center;position:relative;font-size:11px;color:var(--muted)}
+.tl-stop::before{content:'';position:absolute;top:8px;left:-50%;width:100%;height:3px;background:var(--dim)}
+.tl-stop:first-child::before{display:none}
+.tl-dot{width:18px;height:18px;border-radius:50%;background:var(--dim);border:3px solid var(--surface);margin:0 auto 6px;position:relative;z-index:1}
+.tl-stop.passed::before,.tl-stop.passed .tl-dot{background:var(--accent2)}
+.tl-stop.here .tl-dot{background:var(--green);box-shadow:0 0 0 4px rgba(34,211,160,.25)}
+.tl-stop.next .tl-dot{background:var(--orange);animation:pulse 1.4s infinite}
+.tl-stop.here,.tl-stop.next{color:var(--text)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:12px}
+.kpi b{display:block;font-size:22px;font-family:var(--mono);margin-top:4px}
+.bar-row{display:flex;align-items:center;gap:10px;font-size:12px;margin:6px 0}
+.bar-row span:first-child{width:120px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:10px;background:linear-gradient(90deg,var(--accent2),var(--green));border-radius:6px;min-width:3px;transition:width .4s}
+.log-list{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:12px}
+.log-item{display:flex;gap:8px;padding:6px 8px;border-radius:6px;background:var(--surface2);border-left:3px solid var(--accent2)}
+.log-item.warn{border-left-color:var(--orange)}.log-item.crit,.log-item.sos{border-left-color:var(--red);background:rgba(248,113,113,.08)}
+.log-item time{color:var(--muted);font-family:var(--mono);font-size:10px;white-space:nowrap;padding-top:1px}
+canvas.chart{width:100%;height:170px;display:block}
+canvas.gauge{width:100%;height:170px;display:block}
+.p-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.p-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--rl);padding:14px;display:flex;flex-direction:column;gap:8px}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--surface);border:2px solid var(--border-bright);display:flex;align-items:center;justify-content:center;font-size:18px}
+.photo-preview{width:72px;height:72px;border-radius:var(--r);object-fit:cover;border:1px solid var(--border-bright);display:none;margin-top:4px}
+.fare-box{background:rgba(14,165,233,.1);border:1px solid var(--border-bright);border-radius:var(--r);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.fare-box b{font-size:20px;font-family:var(--mono);color:var(--accent)}
+.empty{text-align:center;color:var(--muted);padding:26px 0;font-size:13px}
+.hint{font-size:12px;color:var(--muted)}
+.map-link-result{display:none;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:14px;word-break:break-all;margin-top:12px}
+.map-link-result a{color:var(--accent);font-size:13px;font-family:var(--mono)}
+.sos-btn{background:var(--red);color:#fff;font-weight:600;animation:sos 2s infinite}
+@keyframes sos{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,.5)}50%{box-shadow:0 0 0 8px rgba(248,113,113,0)}}
+.range-row{display:flex;align-items:center;gap:10px}
+input[type=range]{width:100%;accent-color:var(--accent2)}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:var(--dim);border-radius:10px}
+@media(max-width:900px){.stat-grid{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.tele-grid{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}.content{padding:12px}.stat-grid{grid-template-columns:repeat(2,1fr)}}
+@media print{body *{visibility:hidden}#ticketModal,#ticketModal *{visibility:visible}#ticketModal{position:absolute;inset:0;background:#fff;color:#000}.no-print{display:none!important}}
 </style>
 </head>
 <body>
+<div class="toast-wrap" id="toasts"></div>
 
-<!-- LOGIN PAGE -->
+<!-- LOGIN -->
 <div id="loginPage">
   <div class="login-card">
     <h2>🚍 Smart Bus Pro</h2>
-    <p class="login-sub">Sign in or create an account to continue</p>
+    <p class="login-sub">Live fleet tracking, ticketing &amp; driver safety</p>
     <div class="role-row">
       <div class="role-btn selected" id="roleDriver" onclick="selectRole('driver')">🚗 Driver</div>
       <div class="role-btn" id="rolePassenger" onclick="selectRole('passenger')">🧍 Passenger</div>
     </div>
     <input class="form-input" id="username" placeholder="Username" autocomplete="username">
-    <input class="form-input" id="password" type="password" placeholder="Password" autocomplete="current-password">
-    <button class="btn btn-primary btn-full" onclick="login()">Sign In</button>
-    <button class="btn btn-ghost btn-full" onclick="signup()">Create Account</button>
+    <input class="form-input" id="password" type="password" placeholder="Password (min 6 characters)" autocomplete="current-password">
+    <button class="btn btn-primary btn-full" id="loginBtn">Sign In</button>
+    <button class="btn btn-ghost btn-full" id="signupBtn">Create Account</button>
     <p class="login-msg" id="loginMsg"></p>
   </div>
 </div>
 
-<!-- DRIVER DASHBOARD -->
+<!-- DRIVER -->
 <div id="driverPage" class="page">
   <div class="topbar">
-    <div class="topbar-brand">
-      <span class="topbar-brand-name">🚍 Smart Bus Pro</span>
-      <span class="topbar-badge">Driver Dashboard</span>
-    </div>
+    <div class="topbar-brand"><span class="brand-name">🚍 Smart Bus Pro</span><span class="topbar-badge">Driver Console</span></div>
     <div class="topbar-right">
-      <span class="user-pill" id="driverUserLabel"></span>
+      <span class="live-dot" id="dLive">LIVE</span>
       <span class="face-pill" id="driverFacePill">👤 0 faces</span>
-      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Sign out</button>
+      <span class="user-pill" id="driverUserLabel"></span>
+      <button class="btn btn-ghost btn-sm" id="logoutD">Sign out</button>
     </div>
   </div>
-
-  <div class="alert-bar" id="driverAlert">⚠️ Alert</div>
-
   <div class="ctrl-bar">
-    <button class="btn btn-ghost btn-sm" onclick="dRefreshAll()">🔄 Refresh</button>
-    <button class="btn btn-primary btn-sm" onclick="dStartCam()">📷 Start Camera</button>
-    <button class="btn btn-danger btn-sm" onclick="dStopCam()">⏹ Stop Camera</button>
-    <button class="btn btn-ghost btn-sm" onclick="dToggleDoor()">🚪 Toggle Door</button>
-    <button class="btn btn-ghost btn-sm" onclick="dToggleEngine()">⚙️ Engine</button>
-    <button class="btn btn-ghost btn-sm" onclick="dTriggerAlert('Manual test alert!')">⚠️ Test Alert</button>
-    <button class="btn btn-ghost btn-sm" onclick="dExport()">📥 Export</button>
-    <button class="btn btn-danger btn-sm" onclick="dEmergencyStop()">🛑 Emergency Stop</button>
+    <button class="btn btn-ghost btn-sm" id="bEngine">⚙️ Engine</button>
+    <button class="btn btn-ghost btn-sm" id="bDoor">🚪 Door</button>
+    <button class="btn btn-primary btn-sm" id="bCamOn">📷 Start Camera</button>
+    <button class="btn btn-danger btn-sm" id="bCamOff">⏹ Stop Camera</button>
+    <button class="btn btn-ghost btn-sm" id="bTest">⚠️ Test Alert</button>
+    <button class="btn btn-ghost btn-sm" id="bExpJson">📥 JSON</button>
+    <button class="btn btn-ghost btn-sm" id="bExpCsv">📥 CSV</button>
+    <button class="btn btn-danger btn-sm" id="bEmergency">🛑 Emergency Stop</button>
   </div>
-
+  <div class="tabs" id="dTabs">
+    <div class="tab active" data-tab="d-over">📊 Overview</div>
+    <div class="tab" data-tab="d-pax">🎫 Passengers</div>
+    <div class="tab" data-tab="d-safe">🛡 Safety</div>
+    <div class="tab" data-tab="d-ana">📈 Analytics</div>
+    <div class="tab" data-tab="d-chat">💬 Chat &amp; Alerts</div>
+  </div>
   <div class="content">
-    <div class="stat-grid">
-      <div class="stat-card active"><div class="stat-label">Speed</div><div class="stat-val" id="dSpeed">0</div><div class="stat-sub">km/h</div></div>
-      <div class="stat-card"><div class="stat-label">Passengers</div><div class="stat-val" id="dPax">0</div><div class="stat-sub">on board</div></div>
-      <div class="stat-card"><div class="stat-label">Fuel</div><div class="stat-val" id="dFuel">85</div><div class="stat-sub">%</div></div>
-      <div class="stat-card"><div class="stat-label">Engine</div><div class="stat-val" id="dEngine" style="color:var(--green);">ON</div><div class="stat-sub">status</div></div>
-      <div class="stat-card"><div class="stat-label">Door</div><div class="stat-val" id="dDoor" style="color:var(--red);">CLOSED</div><div class="stat-sub">status</div></div>
-      <div class="stat-card"><div class="stat-label">Route</div><div class="stat-val" style="font-size:14px;">R-42</div><div class="stat-sub">active</div></div>
-    </div>
-
-    <div class="tele-grid">
-      <div class="tele-card"><div class="tele-label">Temperature</div><div class="tele-val" id="dTemp">—</div><div class="tele-unit">°C</div></div>
-      <div class="tele-card"><div class="tele-label">Humidity</div><div class="tele-val" id="dHum">—</div><div class="tele-unit">%</div></div>
-      <div class="tele-card"><div class="tele-label">RPM</div><div class="tele-val" id="dRpm">0</div><div class="tele-unit">rpm</div></div>
-      <div class="tele-card"><div class="tele-label">Distance</div><div class="tele-val" id="dDist">0.0</div><div class="tele-unit">km</div></div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-      <div class="section">
-        <div class="section-title">3D Bus View</div>
-        <div id="busCanvasWrap"><canvas id="busCanvas"></canvas></div>
+    <!-- overview -->
+    <div class="tab-panel active" id="d-over">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">Speed</div><div class="stat-val" id="dSpeed">0</div><div class="stat-sub">km/h</div></div>
+        <div class="stat-card"><div class="stat-label">On Board</div><div class="stat-val" id="dPax">0</div><div class="stat-sub" id="dPaxSub">/ 40 seats</div></div>
+        <div class="stat-card"><div class="stat-label">Fuel</div><div class="stat-val" id="dFuel">85</div><div class="stat-sub">%</div></div>
+        <div class="stat-card"><div class="stat-label">Engine</div><div class="stat-val" id="dEngine">ON</div><div class="stat-sub">status</div></div>
+        <div class="stat-card"><div class="stat-label">Door</div><div class="stat-val" id="dDoor">CLOSED</div><div class="stat-sub">status</div></div>
+        <div class="stat-card"><div class="stat-label">Next Stop</div><div class="stat-val" id="dNext" style="font-size:13px">—</div><div class="stat-sub" id="dEta">ETA —</div></div>
+      </div>
+      <div class="tele-grid">
+        <div class="tele-card"><div class="tele-label">Temperature</div><div class="tele-val" id="dTemp">—</div><div class="tele-unit">°C</div></div>
+        <div class="tele-card"><div class="tele-label">Humidity</div><div class="tele-val" id="dHum">—</div><div class="tele-unit">%</div></div>
+        <div class="tele-card"><div class="tele-label">RPM</div><div class="tele-val" id="dRpm">0</div><div class="tele-unit">rpm</div></div>
+        <div class="tele-card"><div class="tele-label">Distance</div><div class="tele-val" id="dDist">0.0</div><div class="tele-unit">km</div></div>
+      </div>
+      <div class="section"><div class="section-title">Route R-42 Progress</div><div class="timeline" id="dTimeline"></div></div>
+      <div class="grid2">
+        <div class="section"><div class="section-title">Speedometer</div><canvas class="gauge" id="gauge"></canvas></div>
+        <div class="section"><div class="section-title">Speed History</div><canvas class="chart" id="speedChart"></canvas></div>
       </div>
       <div class="section">
-        <div class="section-title">Driver Camera — Face Detection</div>
-        <div class="cam-wrap">
-          <video id="driverCam" class="cam-video" autoplay muted playsinline></video>
-          <canvas id="driverFaceCanvas" class="cam-overlay"></canvas>
+        <div class="section-title">Live Map</div>
+        <div style="display:flex;gap:14px;margin-bottom:10px;font-size:12px;color:var(--muted);align-items:center;flex-wrap:wrap">
+          <label><input type="checkbox" id="followBus" checked> Follow bus</label>
+          <span id="gpsStatus"></span>
         </div>
-        <div id="driverFaceCount" class="cam-msg" style="color:var(--green);">Faces detected: 0</div>
-        <div id="faceStatus">Face AI: Loading models…</div>
+        <div id="driverMap"></div>
+      </div>
+      <div class="grid2">
+        <div class="section">
+          <div class="section-title">Vehicle Settings</div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Tracking Mode</label>
+              <select class="form-select" id="setMode"><option value="sim">Route Simulation (demo)</option><option value="gps">Device GPS (real)</option></select></div>
+            <div class="form-group"><label class="form-label">Speed Limit (km/h)</label><input class="form-input" type="number" id="setLimit" min="20" max="120" value="80"></div>
+            <div class="form-group full"><label class="form-label">Sim cruise speed: <span id="cruiseVal">45</span> km/h</label><input type="range" id="setCruise" min="15" max="100" value="45"></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-ghost btn-sm" id="bVoice">🔇 Announcements Off</button>
+            <button class="btn btn-ghost btn-sm" id="bRefuel">⛽ Refuel</button>
+            <button class="btn btn-ghost btn-sm" id="bResetTrip">↺ Reset Trip</button>
+            <button class="btn btn-danger btn-sm" id="bWipe">🗑 Clear All Data</button>
+          </div>
+        </div>
+        <div class="section"><div class="section-title">Activity Log</div><div class="log-list" id="dLog"></div></div>
       </div>
     </div>
 
-    <div class="section">
-      <div class="section-title">Live GPS Map</div>
-      <div class="speed-warn" id="dSpeedWarn">⚠️ Overspeed! Current speed exceeds 80 km/h.</div>
-      <div id="driverMap"></div>
+    <!-- passengers -->
+    <div class="tab-panel" id="d-pax">
+      <div class="section">
+        <div class="section-title">Verify Ticket</div>
+        <div class="chat-input-row">
+          <input class="form-input" id="verifyCode" placeholder="Enter or scan ticket code, e.g. TKT-48213">
+          <button class="btn btn-primary btn-sm" id="bVerify">Verify &amp; Board</button>
+        </div>
+        <div class="hint" id="verifyMsg" style="margin-top:8px"></div>
+      </div>
+      <div class="section">
+        <div class="section-title">Passenger Manifest</div>
+        <div class="search-row">
+          <input class="form-input" id="dSearch" placeholder="Search name or ticket…">
+          <select class="form-select" id="dFilter"><option value="all">All</option><option>Booked</option><option>Boarded</option><option>Left</option><option>Cancelled</option></select>
+          <span class="hint" id="dPaxCount"></span>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Ticket</th><th>Name</th><th>Age/Gender</th><th>Seat</th><th>Route</th><th>Fare</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="dTableBody"></tbody></table>
+          <div class="empty" id="dTableEmpty" style="display:none">No passengers found</div></div>
+      </div>
+      <div class="section"><div class="section-title">Seat Map</div>
+        <div class="bus-outline"><div class="bus-hdr">🚍 Bus — 40 Seats</div><div class="seat-rows" id="dSeatRows"></div><div class="seat-legend" id="dSeatLegend"></div></div></div>
     </div>
 
-    <div class="section">
-      <div class="section-title">Passenger Manifest</div>
-      <div class="search-row">
-        <input class="form-input" id="dSearch" placeholder="Search name…" oninput="dLoadPassengers()">
-        <span id="dPaxCount" style="font-size:12px;color:var(--text-muted);white-space:nowrap;"></span>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Ticket</th><th>Name</th><th>Age/Gender</th><th>Seat</th><th>Route</th><th>Payment</th><th>Boarded</th><th>Status</th></tr></thead>
-          <tbody id="dTableBody"></tbody>
-        </table>
-        <div class="empty" id="dTableEmpty" style="display:none;">No passengers found</div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">Seat Map</div>
-      <div class="bus-outline">
-        <div class="bus-hdr">🚍 Bus — 40 Seats</div>
-        <div class="seat-rows" id="dSeatRows"></div>
-        <div class="seat-legend">
-          <span><span class="legend-dot" style="background:rgba(34,211,160,0.4);"></span>Available</span>
-          <span><span class="legend-dot" style="background:rgba(251,146,60,0.4);"></span>Occupied</span>
+    <!-- safety -->
+    <div class="tab-panel" id="d-safe">
+      <div class="grid2">
+        <div class="section">
+          <div class="section-title">Driver Monitoring (AI)</div>
+          <div class="cam-wrap"><video id="driverCam" autoplay muted playsinline></video><canvas id="driverFaceCanvas"></canvas></div>
+          <div id="driverFaceCount" class="cam-msg" style="color:var(--green)">Faces detected: 0</div>
+          <div id="faceStatus" class="cam-msg">Face AI: Loading models…</div>
+          <div class="cam-msg" id="earStatus">Eye openness: —</div>
+          <div class="hint" style="margin-top:8px;text-align:center">Experimental: detects closed eyes &gt; 2s and missing driver while moving. Runs fully in your browser — no video is uploaded.</div>
+        </div>
+        <div class="section">
+          <div class="section-title">Safety Summary</div>
+          <div class="kpis" style="grid-template-columns:1fr 1fr">
+            <div class="kpi">Drowsiness alerts<b id="kDrowsy">0</b></div>
+            <div class="kpi">Overspeed alerts<b id="kOver">0</b></div>
+            <div class="kpi">Driver-absent alerts<b id="kAbsent">0</b></div>
+            <div class="kpi">SOS received<b id="kSos">0</b></div>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="section">
-      <div class="section-title">Team Chat</div>
-      <div class="chat-box" id="driverChatMessages"></div>
-      <div class="chat-input-row">
-        <input class="form-input" id="driverChatInput" placeholder="Type a message…" onkeydown="if(event.key==='Enter') sendChat('driver')">
-        <button class="btn btn-primary btn-sm" onclick="sendChat('driver')">Send</button>
+    <!-- analytics -->
+    <div class="tab-panel" id="d-ana">
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="section"><div class="section-title">Boardings by Stop</div><div id="stopBars"></div></div>
+        <div class="section"><div class="section-title">Fuel Level History</div><canvas class="chart" id="fuelChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- chat -->
+    <div class="tab-panel" id="d-chat">
+      <div class="grid2">
+        <div class="section"><div class="section-title">Team Chat</div>
+          <div class="chat-box" id="driverChatMessages"></div>
+          <div class="chat-input-row"><input class="form-input" id="driverChatInput" placeholder="Type a message…" maxlength="300"><button class="btn btn-primary btn-sm" id="driverChatSend">Send</button></div>
+        </div>
+        <div class="section"><div class="section-title">Alert Centre</div><div class="log-list" id="alertList" style="max-height:340px"></div></div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- PASSENGER DASHBOARD -->
+<!-- PASSENGER -->
 <div id="passengerPage" class="page">
   <div class="topbar">
-    <div class="topbar-brand">
-      <span class="topbar-brand-name">🚍 Smart Bus Pro</span>
-      <span class="topbar-badge">Passenger Portal</span>
-    </div>
+    <div class="topbar-brand"><span class="brand-name">🚍 Smart Bus Pro</span><span class="topbar-badge">Passenger Portal</span></div>
     <div class="topbar-right">
+      <span class="live-dot off" id="pLive">OFFLINE</span>
+      <button class="btn btn-sm sos-btn" id="bSos">🆘 SOS</button>
       <span class="user-pill" id="paxUserLabel"></span>
-      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Sign out</button>
+      <button class="btn btn-ghost btn-sm" id="logoutP">Sign out</button>
     </div>
   </div>
-
+  <div class="tabs" id="pTabs">
+    <div class="tab active" data-tab="p-map">📍 Live Map</div>
+    <div class="tab" data-tab="p-book">🎫 Book Ticket</div>
+    <div class="tab" data-tab="p-tix">🧾 My Tickets</div>
+    <div class="tab" data-tab="p-seats">💺 Seats</div>
+    <div class="tab" data-tab="p-chat">💬 Chat</div>
+    <div class="tab" data-tab="p-share">🔗 Share Location</div>
+  </div>
   <div class="content">
     <div class="tele-grid">
-      <div class="tele-card"><div class="tele-label">Speed</div><div class="tele-val" id="pSpeed">—</div><div class="tele-unit">km/h</div></div>
-      <div class="tele-card"><div class="tele-label">Distance</div><div class="tele-val" id="pDist">—</div><div class="tele-unit">km</div></div>
-      <div class="tele-card"><div class="tele-label">Temperature</div><div class="tele-val" id="pTemp">—</div><div class="tele-unit">°C</div></div>
-      <div class="tele-card"><div class="tele-label">ETA</div><div class="tele-val" id="pEta">14</div><div class="tele-unit">min</div></div>
+      <div class="tele-card"><div class="tele-label">Bus Speed</div><div class="tele-val" id="pSpeed">—</div><div class="tele-unit">km/h</div></div>
+      <div class="tele-card"><div class="tele-label">Next Stop</div><div class="tele-val" id="pNext" style="font-size:15px">—</div><div class="tele-unit" id="pEta">ETA —</div></div>
+      <div class="tele-card"><div class="tele-label">Seats Free</div><div class="tele-val" id="pFree">—</div><div class="tele-unit">of 40</div></div>
+      <div class="tele-card"><div class="tele-label">Cabin Temp</div><div class="tele-val" id="pTemp">—</div><div class="tele-unit">°C</div></div>
     </div>
-
-    <div class="section">
-      <div class="tabs">
-        <div class="tab active" onclick="paxTab('map')">📍 Live Map</div>
-        <div class="tab" onclick="paxTab('add')">➕ Register</div>
-        <div class="tab" onclick="paxTab('list')">👥 Passengers</div>
-        <div class="tab" onclick="paxTab('seats')">💺 Seats</div>
-        <div class="tab" onclick="paxTab('chat')">💬 Team Chat</div>
-        <div class="tab" onclick="paxTab('maplink')">🔗 Map Link</div>
-      </div>
-
-      <div id="tab-map" class="tab-panel active">
-        <div id="passengerMap"></div>
-      </div>
-
-      <div id="tab-add" class="tab-panel">
-        <div class="form-grid">
-          <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="pName" placeholder="Enter name"></div>
-          <div class="form-group"><label class="form-label">Age</label><input class="form-input" id="pAge" placeholder="Age" type="number" min="1"></div>
-          <div class="form-group"><label class="form-label">Gender</label><select class="form-select" id="pGender"><option>Male</option><option>Female</option><option>Other</option></select></div>
-          <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="pPhone" placeholder="+91 …"></div>
-          <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="pEmail" placeholder="email@example.com"></div>
-          <div class="form-group"><label class="form-label">Seat No</label><input class="form-input" id="pSeat" placeholder="1–40" type="number" min="1" max="40"></div>
-          <div class="form-group"><label class="form-label">Boarding Stop</label><input class="form-input" id="pFrom" placeholder="From"></div>
-          <div class="form-group"><label class="form-label">Destination</label><input class="form-input" id="pTo" placeholder="To"></div>
-          <div class="form-group"><label class="form-label">Payment</label><select class="form-select" id="pPayment"><option>Paid</option><option>Pending</option></select></div>
-          <div class="form-group"><label class="form-label">Luggage Count</label><input class="form-input" id="pLuggage" placeholder="0" type="number" min="0"></div>
-          <div class="form-group"><label class="form-label">Emergency Contact</label><input class="form-input" id="pEmergency" placeholder="Phone"></div>
-          <div class="form-group"><label class="form-label">Notes</label><input class="form-input" id="pNotes" placeholder="Any notes"></div>
-          <div class="form-group full"><label class="form-label">Photo</label><input class="form-input" type="file" id="pPhoto" accept="image/*"><img class="photo-preview" id="pPreview" alt="Preview"></div>
-        </div>
-        <div class="form-actions">
-          <button class="btn btn-primary" onclick="pAddPassenger()">Add Passenger</button>
-          <button class="btn btn-ghost" onclick="pExport()">Export JSON</button>
-        </div>
-      </div>
-
-      <div id="tab-list" class="tab-panel">
-        <div class="search-row">
-          <input class="form-input" id="pSearch" placeholder="Search name…" oninput="pLoadPassengers()">
-          <span id="pPaxCount" style="font-size:12px;color:var(--text-muted);white-space:nowrap;"></span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Ticket</th><th>Name</th><th>Age/Gender</th><th>Seat</th><th>Route</th><th>Payment</th><th>Boarded</th><th>Status</th></tr></thead>
-            <tbody id="pTableBody"></tbody>
-          </table>
-          <div class="empty" id="pTableEmpty" style="display:none;">No passengers found</div>
-        </div>
-        <div style="margin-top:16px;">
-          <div class="section-title" style="margin-bottom:10px;">Passenger Cards</div>
-          <div class="p-cards" id="pCards"></div>
-          <div class="empty" id="pCardsEmpty" style="display:none;">No passengers yet</div>
-        </div>
-      </div>
-
-      <div id="tab-seats" class="tab-panel">
-        <div class="bus-outline">
-          <div class="bus-hdr">🚍 Bus — 40 Seats</div>
-          <div class="seat-rows" id="pSeatRows"></div>
-          <div class="seat-legend">
-            <span><span class="legend-dot" style="background:rgba(34,211,160,0.4);"></span>Available</span>
-            <span><span class="legend-dot" style="background:rgba(251,146,60,0.4);"></span>Occupied</span>
+    <div class="tab-panel active" id="p-map">
+      <div class="section"><div class="section-title">Route &amp; Live Bus</div><div class="timeline" id="pTimeline"></div>
+        <div style="display:flex;gap:14px;margin:10px 0;font-size:12px;color:var(--muted);flex-wrap:wrap"><label><input type="checkbox" id="pFollow" checked> Follow bus</label><span id="pStale"></span></div>
+        <div id="passengerMap"></div></div>
+    </div>
+    <div class="tab-panel" id="p-book">
+      <div class="grid2">
+        <div class="section">
+          <div class="section-title">Passenger Details</div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="pName" maxlength="60"></div>
+            <div class="form-group"><label class="form-label">Age</label><input class="form-input" id="pAge" type="number" min="1" max="120"></div>
+            <div class="form-group"><label class="form-label">Gender</label><select class="form-select" id="pGender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="pPhone" placeholder="+91 …"></div>
+            <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="pEmail" type="email"></div>
+            <div class="form-group"><label class="form-label">Seat No (pick on map)</label><input class="form-input" id="pSeat" type="number" min="1" max="40"></div>
+            <div class="form-group"><label class="form-label">Boarding Stop</label><select class="form-select" id="pFrom"></select></div>
+            <div class="form-group"><label class="form-label">Destination</label><select class="form-select" id="pTo"></select></div>
+            <div class="form-group"><label class="form-label">Payment</label><select class="form-select" id="pPayment"><option>Paid</option><option>Pending</option></select></div>
+            <div class="form-group"><label class="form-label">Luggage (₹5 each)</label><input class="form-input" id="pLuggage" type="number" min="0" max="10" value="0"></div>
+            <div class="form-group"><label class="form-label">Emergency Contact</label><input class="form-input" id="pEmergency" placeholder="Phone"></div>
+            <div class="form-group"><label class="form-label">Notes</label><input class="form-input" id="pNotes" maxlength="120"></div>
+            <div class="form-group full"><label class="form-label">Photo (optional)</label><input class="form-input" type="file" id="pPhoto" accept="image/*"><img class="photo-preview" id="pPreview" alt="Preview"></div>
+          </div>
+          <div class="fare-box"><span>Estimated fare</span><b id="pFare">₹0</b></div>
+          <div class="form-actions">
+            <button class="btn btn-primary" id="bBook">Book Ticket</button>
+            <button class="btn btn-ghost" id="bNearest">📍 Nearest stop to me</button>
           </div>
         </div>
-      </div>
-
-      <div id="tab-chat" class="tab-panel">
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;display:flex;align-items:center;gap:6px;">
-          <span style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;"></span>
-          Connected to team chat — Driver and passengers share the same channel
-        </div>
-        <div class="chat-box" id="paxChatMessages"></div>
-        <div class="chat-input-row">
-          <input class="form-input" id="paxChatInput" placeholder="Type a message to the team…" onkeydown="if(event.key==='Enter') sendChat('passenger')">
-          <button class="btn btn-primary btn-sm" onclick="sendChat('passenger')">Send</button>
-        </div>
-      </div>
-
-      <div id="tab-maplink" class="tab-panel">
-        <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">Generate a shareable Google Maps link from your current GPS location.</div>
-        <div class="map-link-box">
-          <button class="btn btn-primary" id="getLocationBtn" onclick="generateMapLink()">📍 Get My Location Link</button>
-          <div class="map-link-status" id="mapLinkStatus"></div>
-          <div class="map-link-result" id="mapLinkResult">
-            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Your Location Link</div>
-            <a id="mapLinkAnchor" href="#" target="_blank" rel="noopener"></a>
-            <div class="map-link-coords" id="mapLinkCoords"></div>
-            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-              <button class="copy-pill" onclick="copyMapLink()">📋 Copy Link</button>
-              <button class="copy-pill" onclick="shareMapLink()">↗ Share</button>
-            </div>
-          </div>
-        </div>
+        <div class="section"><div class="section-title">Choose Your Seat</div>
+          <div class="bus-outline clickable"><div class="bus-hdr">🚍 Tap a green seat</div><div class="seat-rows" id="pBookSeatRows"></div><div class="seat-legend" id="pBookLegend"></div></div></div>
       </div>
     </div>
+    <div class="tab-panel" id="p-tix"><div class="section"><div class="section-title">My Tickets</div><div class="p-cards" id="pCards"></div><div class="empty" id="pCardsEmpty">No tickets yet — book one in the “Book Ticket” tab.</div></div></div>
+    <div class="tab-panel" id="p-seats"><div class="section"><div class="section-title">Live Seat Availability</div>
+      <div class="bus-outline"><div class="bus-hdr">🚍 Bus — 40 Seats</div><div class="seat-rows" id="pSeatRows"></div><div class="seat-legend" id="pSeatLegend"></div></div></div></div>
+    <div class="tab-panel" id="p-chat"><div class="section">
+      <div class="section-title">Team Chat</div>
+      <div class="hint" style="margin-bottom:10px">Shared channel with the driver and other passengers on this device/browser.</div>
+      <div class="chat-box" id="paxChatMessages"></div>
+      <div class="chat-input-row"><input class="form-input" id="paxChatInput" placeholder="Type a message…" maxlength="300"><button class="btn btn-primary btn-sm" id="paxChatSend">Send</button></div></div></div>
+    <div class="tab-panel" id="p-share"><div class="section">
+      <div class="section-title">Share My Location</div>
+      <div class="hint" style="margin-bottom:14px">Generate a Google Maps link from your current GPS position and send it to family.</div>
+      <button class="btn btn-primary" id="getLocationBtn">📍 Get My Location Link</button>
+      <div class="hint" id="mapLinkStatus" style="margin-top:10px"></div>
+      <div class="map-link-result" id="mapLinkResult">
+        <a id="mapLinkAnchor" href="#" target="_blank" rel="noopener"></a>
+        <div class="hint" id="mapLinkCoords" style="margin-top:6px"></div>
+        <div class="form-actions"><button class="btn btn-ok btn-sm" id="bCopy">📋 Copy</button><button class="btn btn-ok btn-sm" id="bShare">↗ Share</button></div>
+      </div></div></div>
   </div>
 </div>
 
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<!-- TICKET MODAL -->
+<div class="modal-bg" id="ticketModal">
+  <div class="modal">
+    <div style="text-align:center;font-weight:600;color:var(--accent)">🚍 Smart Bus Pro — E-Ticket</div>
+    <div id="ticketBody"></div>
+    <div class="qr-box" id="ticketQr"></div>
+    <div class="form-actions no-print" style="justify-content:center"><button class="btn btn-ghost btn-sm" onclick="window.print()">🖨 Print</button><button class="btn btn-primary btn-sm" onclick="closeTicket()">Close</button></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
-var selectedRole    = 'driver';
-
-// Driver map state
-var dMap            = null;
-var dBusMarker      = null;
-var dPath           = [];
-var dTotalDist      = 0;
-var dLastPos        = null;
-
-// Passenger map state
-var pMap            = null;
-var pBusMarker      = null;
-
-// Driver telemetry state
-var dEngineOn       = true;
-var dDoorOpen       = false;
-var dSimSpeed       = 0;
-var dSimDist        = 0;
-var dSimInterval    = null;
-
-// Photo upload
-var uploadedPhoto   = '';
-
-// Map link
-var lastMapLinkUrl  = '';
-
-// 3D bus canvas
-var busCanv         = null;
-var bctx            = null;
-var busAngle        = 0;
-
-// Camera / face detection
-var driverStream    = null;
-var faceDetInterval = null;
-var faceModelsLoaded = false;
-
-// Chat poll interval
-var chatPollInterval = null;
-
-function $(id) { return document.getElementById(id); }
-
-function showPage(name) {
-  ['loginPage','driverPage','passengerPage'].forEach(function(id) {
-    var el = $(id);
-    if (!el) return;
-    if (id === 'loginPage') {
-      el.style.display = (id === name) ? 'flex' : 'none';
-    } else {
-      el.style.display = (id === name) ? 'block' : 'none';
-    }
-  });
+'use strict';
+/* ============ constants & helpers ============ */
+const STOPS=[
+  {n:'Chennai Central',lat:13.0827,lng:80.2755},
+  {n:'Egmore',lat:13.0732,lng:80.2609},
+  {n:'Thousand Lights',lat:13.0569,lng:80.2562},
+  {n:'Teynampet',lat:13.0443,lng:80.2500},
+  {n:'Guindy',lat:13.0067,lng:80.2206},
+  {n:'Chennai Airport',lat:12.9941,lng:80.1709}
+];
+const SEATS=40,BASE_FARE=10,PER_STOP=6,LUGGAGE_FEE=5;
+const K={users:'sb_users',session:'sb_session',pax:'sb_pax',chat:'sb_chat',alerts:'sb_alerts',bus:'sb_bus',log:'sb_log'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Storage is full — remove photos or clear old data.','err');return false}}
+function hav(a,b){const R=6371000,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t;const x=Math.sin(dLa/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function bearing(a,b){const t=Math.PI/180,y=Math.sin((b.lng-a.lng)*t)*Math.cos(b.lat*t),x=Math.cos(a.lat*t)*Math.sin(b.lat*t)-Math.sin(a.lat*t)*Math.cos(b.lat*t)*Math.cos((b.lng-a.lng)*t);return (Math.atan2(y,x)/t+360)%360}
+function hhmm(ts){return new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function toast(msg,type){const el=document.createElement('div');el.className='toast '+(type||'info');el.textContent=msg;$('toasts').appendChild(el);setTimeout(()=>el.remove(),4500)}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.08;o.start();setTimeout(()=>{o.stop();a.close()},260)}catch(e){}}
+let voiceOn=false;
+function say(t){if(!voiceOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}}
+async function sha(pw,salt){
+  if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+pw));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  let h=5381;const s=salt+pw;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'f'+(h>>>0).toString(16);
+}
+function fit(cv){const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr}const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return{c,w,h}}
+function lineChart(cv,data,max,color,limit){
+  if(!cv||!cv.clientWidth)return;const{c,w,h}=fit(cv);c.clearRect(0,0,w,h);
+  c.strokeStyle='rgba(100,116,139,.25)';c.fillStyle='#64748b';c.font='10px JetBrains Mono,monospace';c.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=8+(h-24)*i/4;c.beginPath();c.moveTo(30,y);c.lineTo(w,y);c.stroke();c.fillText(Math.round(max*(1-i/4)),2,y+3)}
+  if(limit){const y=8+(h-24)*(1-limit/max);c.strokeStyle='rgba(248,113,113,.6)';c.setLineDash([5,4]);c.beginPath();c.moveTo(30,y);c.lineTo(w,y);c.stroke();c.setLineDash([])}
+  if(data.length<2)return;
+  const X=i=>30+(w-34)*i/(data.length-1),Y=v=>8+(h-24)*(1-clamp(v,0,max)/max);
+  c.beginPath();data.forEach((v,i)=>i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v)));c.strokeStyle=color;c.lineWidth=2;c.stroke();
+  c.lineTo(X(data.length-1),h-16);c.lineTo(X(0),h-16);c.closePath();c.fillStyle=color+'22';c.fill();
+}
+function drawGauge(cv,v,max,limit){
+  if(!cv||!cv.clientWidth)return;const{c,w,h}=fit(cv);c.clearRect(0,0,w,h);
+  const cx=w/2,cy=h-16,r=Math.min(w/2-20,h-34);c.lineCap='round';c.lineWidth=14;
+  c.strokeStyle='#1e293b';c.beginPath();c.arc(cx,cy,r,Math.PI,2*Math.PI);c.stroke();
+  const over=v>limit;c.strokeStyle=over?'#f87171':(v>limit*.8?'#fb923c':'#22d3a0');
+  c.beginPath();c.arc(cx,cy,r,Math.PI,Math.PI+Math.PI*clamp(v/max,0,1));c.stroke();
+  const la=Math.PI+Math.PI*clamp(limit/max,0,1);c.strokeStyle='#f87171';c.lineWidth=3;c.beginPath();c.moveTo(cx+Math.cos(la)*(r-14),cy+Math.sin(la)*(r-14));c.lineTo(cx+Math.cos(la)*(r+14),cy+Math.sin(la)*(r+14));c.stroke();
+  c.fillStyle=over?'#f87171':'#e2e8f0';c.font='600 34px JetBrains Mono,monospace';c.textAlign='center';c.fillText(Math.round(v),cx,cy-10);
+  c.fillStyle='#64748b';c.font='11px Space Grotesk,sans-serif';c.fillText('km/h  ·  limit '+limit,cx,cy+8);c.textAlign='left';
 }
 
-// Hide dashboards on load
-['driverPage','passengerPage'].forEach(function(id) {
-  var el = $(id);
-  if (el) el.style.display = 'none';
-});
-
-function selectRole(r) {
-  selectedRole = r;
-  $('roleDriver').classList.toggle('selected', r === 'driver');
-  $('rolePassenger').classList.toggle('selected', r === 'passenger');
+/* ============ session / auth ============ */
+let selectedRole='driver',session=load(K.session,null),seen={alert:0};
+function selectRole(r){selectedRole=r;$('roleDriver').classList.toggle('selected',r==='driver');$('rolePassenger').classList.toggle('selected',r==='passenger')}
+function showMsg(m,ok){const e=$('loginMsg');e.textContent=m;e.className='login-msg'+(ok?' ok':'')}
+function show(id){['loginPage','driverPage','passengerPage'].forEach(p=>{$(p).style.display=p===id?(p==='loginPage'?'flex':'block'):'none'})}
+async function signup(){
+  const u=$('username').value.trim(),p=$('password').value;
+  if(!/^[A-Za-z0-9_.-]{3,24}$/.test(u))return showMsg('Username: 3–24 letters, digits, _ . -');
+  if(p.length<6)return showMsg('Password must be at least 6 characters.');
+  const users=load(K.users,{});
+  if(users[u])return showMsg('That username already exists.');
+  const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+  users[u]={salt,hash:await sha(p,salt),role:selectedRole};save(K.users,users);
+  showMsg('Account created! You can now sign in.',true);
 }
-
-function showMsg(msg, ok) {
-  var el = $('loginMsg');
-  el.textContent = msg;
-  el.className = 'login-msg' + (ok ? ' ok' : '');
-}
-
-function signup() {
-  var u = $('username').value.trim();
-  var p = $('password').value;
-  if (!u || !p) { showMsg('Please fill in both fields.'); return; }
-  localStorage.setItem('busUser_' + u, JSON.stringify({ password: p, role: selectedRole }));
-  showMsg('Account created! You can now sign in.', true);
-}
-
-function login() {
-  var u = $('username').value.trim();
-  var p = $('password').value;
-  if (!u || !p) { showMsg('Please fill in both fields.'); return; }
-  var stored = JSON.parse(localStorage.getItem('busUser_' + u) || 'null');
-  if (!stored || stored.password !== p) { showMsg('Invalid username or password.'); return; }
-  localStorage.setItem('busSession', u);
-  localStorage.setItem('busRole', stored.role);
-  initApp(u, stored.role);
-}
-
-function doLogout() {
-  if (!confirm('Sign out?')) return;
-  if (driverStream) driverStream.getTracks().forEach(function(t) { t.stop(); });
-  if (faceDetInterval) clearInterval(faceDetInterval);
-  if (dSimInterval)    clearInterval(dSimInterval);
-  if (chatPollInterval) clearInterval(chatPollInterval);
-  localStorage.removeItem('busSession');
-  localStorage.removeItem('busRole');
-  location.reload();
-}
-
-function initApp(user, role) {
-  if (role === 'driver') {
-    showPage('driverPage');
-    $('driverUserLabel').textContent = '👤 ' + user;
-    initDriverMap();
-    dLoadPassengers();
-    dStartTelemetry();
-    startGPS(true);
-    loadFaceModels();
-    initBusCanvas();
-    renderChatMessages();
-    chatPollInterval = setInterval(renderChatMessages, 2000);
-    setTimeout(function() { if (dMap) dMap.invalidateSize(); }, 300);
-  } else {
-    showPage('passengerPage');
-    $('paxUserLabel').textContent = '👤 ' + user;
-    initPassengerMap();
-    pLoadPassengers();
-    startGPS(false);
-    pStartTelemetry();
-    renderChatMessages();
-    chatPollInterval = setInterval(renderChatMessages, 2000);
-    setTimeout(function() { if (pMap) pMap.invalidateSize(); }, 300);
+async function login(){
+  const u=$('username').value.trim(),p=$('password').value;
+  if(!u||!p)return showMsg('Please fill in both fields.');
+  const users=load(K.users,{});let rec=users[u];
+  if(!rec){ // migrate legacy plaintext account from v1
+    const old=load('busUser_'+u,null);
+    if(old&&old.password===p){const salt=Math.random().toString(36).slice(2);rec=users[u]={salt,hash:await sha(p,salt),role:old.role};save(K.users,users);localStorage.removeItem('busUser_'+u)}
   }
+  if(!rec||rec.hash!==await sha(p,rec.salt))return showMsg('Invalid username or password.');
+  session={user:u,role:rec.role};save(K.session,session);initApp();
+}
+function logout(){if(!confirm('Sign out?'))return;stopAll();localStorage.removeItem(K.session);location.reload()}
+$('loginBtn').onclick=login;$('signupBtn').onclick=signup;
+['username','password'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')login()}));
+$('logoutD').onclick=logout;$('logoutP').onclick=logout;
+
+/* ============ shared data ============ */
+const getPax=()=>load(K.pax,[]),setPax=d=>save(K.pax,d);
+const ACTIVE=['Booked','Boarded'];
+function logEv(msg,lvl){const l=load(K.log,[]);l.unshift({ts:Date.now(),msg,lvl:lvl||'info'});if(l.length>200)l.length=200;save(K.log,l);renderLog()}
+function renderLog(){const el=$('dLog');if(!el)return;const l=load(K.log,[]).slice(0,40);el.innerHTML=l.length?l.map(x=>`<div class="log-item ${esc(x.lvl)}"><time>${hhmm(x.ts)}</time><span>${esc(x.msg)}</span></div>`).join(''):'<div class="empty">No activity yet</div>'}
+function addAlert(level,msg,by){const a=load(K.alerts,[]);const al={id:Date.now()+Math.random(),level,msg,ts:Date.now(),by:by||'system',resolved:false};a.unshift(al);if(a.length>100)a.length=100;save(K.alerts,a);logEv(msg,level);renderAlerts(false);return al}
+function renderAlerts(notify){
+  const a=load(K.alerts,[]);
+  if(session&&session.role==='driver'){
+    if(notify)a.filter(x=>x.ts>seen.alert&&x.level==='sos'&&!x.resolved).forEach(x=>{beep();toast('🆘 '+x.msg,'err')});
+    const el=$('alertList');if(el)el.innerHTML=a.length?a.slice(0,40).map(x=>`<div class="log-item ${esc(x.level)}"><time>${hhmm(x.ts)}</time><span style="flex:1">${esc(x.msg)} <i style="color:var(--muted)">(${esc(x.by)})</i></span>${x.resolved?'<span class="badge badge-gray">resolved</span>':`<button class="btn btn-ok btn-xs" data-act="resolve" data-id="${x.id}">Resolve</button>`}</div>`).join(''):'<div class="empty">No alerts</div>';
+    $('kOver').textContent=a.filter(x=>x.msg.includes('Overspeed')).length;
+    $('kDrowsy').textContent=a.filter(x=>x.msg.includes('drowsy')).length;
+    $('kAbsent').textContent=a.filter(x=>x.msg.includes('Driver not visible')).length;
+    $('kSos').textContent=a.filter(x=>x.level==='sos').length;
+  }
+  if(a.length)seen.alert=Math.max(seen.alert,a[0].ts);
 }
 
-// Auto-login on page load
-(function() {
-  var u = localStorage.getItem('busSession');
-  var r = localStorage.getItem('busRole');
-  if (u && r) initApp(u, r);
-})();
-
-function initDriverMap() {
-  dMap = L.map('driverMap').setView([13.0827, 80.2707], 13);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OSM contributors'
-  }).addTo(dMap);
-  var icon = L.icon({
-    iconUrl: 'https://cdn-icons-png.flaticon.com/512/61/61112.png',
-    iconSize: [36, 36], iconAnchor: [18, 18]
+/* chat */
+function sendChat(inputId){
+  const i=$(inputId),t=i.value.trim();if(!t||!session)return;
+  const m=load(K.chat,[]);m.push({user:session.user,role:session.role,text:t.slice(0,300),ts:Date.now()});if(m.length>200)m.splice(0,m.length-200);save(K.chat,m);i.value='';renderChat();
+}
+function sysChat(text){const m=load(K.chat,[]);m.push({sys:true,text,ts:Date.now()});if(m.length>200)m.splice(0,m.length-200);save(K.chat,m);renderChat()}
+function renderChat(){
+  const msgs=load(K.chat,[]);
+  ['driverChatMessages','paxChatMessages'].forEach(id=>{
+    const box=$(id);if(!box)return;const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<40;
+    box.innerHTML=msgs.length?msgs.map(m=>m.sys?`<div class="chat-sys">${esc(m.text)}</div>`:`<div class="chat-msg" style="align-items:${m.user===session.user?'flex-end':'flex-start'}"><span class="chat-author">${esc(m.user)}${m.role==='driver'?' 🚗 Driver':''} · ${hhmm(m.ts)}</span><span class="chat-body${m.user===session.user?' own':''}">${esc(m.text)}</span></div>`).join(''):'<div class="empty">No messages yet. Start the conversation!</div>';
+    if(atBottom)box.scrollTop=box.scrollHeight;
   });
-  dBusMarker = L.marker([13.0827, 80.2707], { icon: icon })
-    .addTo(dMap).bindPopup('<b>🚍 Bus</b>');
 }
+$('driverChatSend').onclick=()=>sendChat('driverChatInput');$('paxChatSend').onclick=()=>sendChat('paxChatInput');
+$('driverChatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat('driverChatInput')});
+$('paxChatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat('paxChatInput')});
 
-function initPassengerMap() {
-  pMap = L.map('passengerMap').setView([13.0827, 80.2707], 13);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OSM contributors'
-  }).addTo(pMap);
-  var icon = L.icon({
-    iconUrl: 'https://cdn-icons-png.flaticon.com/512/61/61112.png',
-    iconSize: [36, 36], iconAnchor: [18, 18]
+/* ============ tabs ============ */
+function setupTabs(rootId,panelsRoot){
+  const root=$(rootId);
+  root.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+    root.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));
+    panelsRoot.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id===t.dataset.tab));
+    onTab(t.dataset.tab);
   });
-  pBusMarker = L.marker([13.0827, 80.2707], { icon: icon })
-    .addTo(pMap).bindPopup('<b>🚍 Bus</b>');
+}
+function onTab(id){
+  setTimeout(()=>{if(dMap&&id==='d-over')dMap.invalidateSize();if(pMap&&id==='p-map')pMap.invalidateSize()},80);
+  if(id==='d-pax')dRenderPax();if(id==='p-tix'||id==='p-seats'||id==='p-book')pRender();
+  if(id==='d-ana')renderAnalytics();if(id==='d-over')drawCharts();
+  if(id==='d-chat'||id==='p-chat'){renderChat();renderAlerts(false)}
+  if(id==='d-safe')renderAlerts(false);
 }
 
-function startGPS(isDriver) {
-  if (!navigator.geolocation) return;
-  navigator.geolocation.watchPosition(
-    function(pos) {
-      var lat = pos.coords.latitude;
-      var lng = pos.coords.longitude;
-      var speed = pos.coords.speed;
-      var kmh = (speed != null && !isNaN(speed)) ? speed * 3.6 : 0;
+/* ============ seat map ============ */
+function seatStatus(pax){const m={};pax.filter(p=>ACTIVE.includes(p.status)).forEach(p=>m[+p.seat]=p);return m}
+function drawSeats(containerId,opts){
+  const el=$(containerId);if(!el)return;opts=opts||{};const pax=getPax(),m=seatStatus(pax);let html='';
+  for(let r=0;r<10;r++){html+='<div class="seat-row">';
+    [1,2,null,3,4].forEach(c=>{
+      if(c===null){html+='<div class="aisle"></div>';return}
+      const n=r*4+c,p=m[n];let cls='seat-free',tip='Available';
+      if(p){cls=p.status==='Boarded'?'seat-boarded':'seat-booked';tip=opts.driver?`${p.name} (${p.ticket})`:'Occupied';if(session&&p.owner===session.user){cls='seat-mine';tip='Your seat'}}
+      if(opts.selected===n)cls='seat-selected';
+      html+=`<div class="seat-btn ${cls}" data-seat="${n}" title="${esc(tip)}">S${n}</div>`;
+    });html+='</div>'}
+  el.innerHTML=html;
+}
+function legendHtml(){return '<span><span class="legend-dot" style="background:rgba(34,211,160,.4)"></span>Free</span><span><span class="legend-dot" style="background:rgba(251,146,60,.4)"></span>Booked</span><span><span class="legend-dot" style="background:rgba(248,113,113,.4)"></span>Boarded</span><span><span class="legend-dot" style="background:rgba(167,139,250,.5)"></span>Yours</span>'}
+$('pBookSeatRows').addEventListener('click',e=>{const s=e.target.closest('.seat-free[data-seat]');if(!s)return;$('pSeat').value=s.dataset.seat;drawSeats('pBookSeatRows',{selected:+s.dataset.seat})});
+$('pSeat').addEventListener('input',()=>drawSeats('pBookSeatRows',{selected:+$('pSeat').value}));
 
-      if (isDriver && dMap && dBusMarker) {
-        dBusMarker.setLatLng([lat, lng]);
-        dMap.panTo([lat, lng]);
-        dPath.push([lat, lng]);
-        if (dPath.length > 1) {
-          L.polyline(dPath, { color: '#38bdf8', weight: 3, opacity: 0.7 }).addTo(dMap);
-        }
-        if (dLastPos) dTotalDist += dMap.distance(dLastPos, [lat, lng]);
-        dLastPos = [lat, lng];
-        $('dSpeed').textContent = kmh.toFixed(1);
-        $('dDist').textContent  = (dTotalDist / 1000).toFixed(2);
-        if (kmh > 80) {
-          $('dSpeedWarn').style.display = 'block';
-          dTriggerAlert('⚠️ Overspeed! ' + kmh.toFixed(0) + ' km/h');
-        } else {
-          $('dSpeedWarn').style.display = 'none';
-        }
-      }
+/* ============ DRIVER ============ */
+let dMap,dMarker,dTrail,pMap,pMarker,pMeMarker,tickTimer=null,watchId=null,pWatchId=null,speedHist=[],fuelHist=[],bus=null,cfg={limit:80,cruise:45};
+const lastWarn={over:0,fuel:0,door:0,drowsy:0,absent:0};
+function defaultBus(){return{lat:STOPS[0].lat,lng:STOPS[0].lng,speed:0,heading:0,fuel:85,engine:true,door:true,dist:0,temp:26,hum:60,rpm:0,idx:0,dir:1,s:0,dwell:4,seq:0,arrived:STOPS[0].n,nextStop:STOPS[1].n,nextIdx:1,etaMin:0,trips:0,occ:0,ts:Date.now(),mode:'sim',limit:80}}
+function busIcon(){return L.divIcon({className:'',html:'<div class="bus-icon">🚍</div>',iconSize:[26,26],iconAnchor:[13,13]})}
+function drawRoute(map){
+  L.polyline(STOPS.map(s=>[s.lat,s.lng]),{color:'#0ea5e9',weight:4,opacity:.55,dashArray:'6 6'}).addTo(map);
+  STOPS.forEach((s,i)=>L.circleMarker([s.lat,s.lng],{radius:7,color:'#38bdf8',fillColor:'#06090f',fillOpacity:1,weight:3}).addTo(map).bindTooltip((i+1)+'. '+s.n,{direction:'top'}));
+  map.fitBounds(STOPS.map(s=>[s.lat,s.lng]),{padding:[30,30]});
+}
+function tileLayer(){return L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19})}
+function timelineHtml(b){
+  return STOPS.map((s,i)=>{
+    const here=b.dwell>0&&i===b.idx;
+    const passed=b.dir>0?i<b.idx||(i===b.idx):i>b.idx||(i===b.idx);
+    const cls=here?'here':(i===b.nextIdx?'next':(passed?'passed':''));
+    return `<div class="tl-stop ${cls}"><div class="tl-dot"></div>${esc(s.n)}</div>`}).join('');
+}
+function startDriver(){
+  show('driverPage');$('driverUserLabel').textContent='👤 '+session.user;
+  setupTabs('dTabs',document.querySelector('#driverPage .content'));
+  dMap=L.map('driverMap').setView([STOPS[0].lat,STOPS[0].lng],13);tileLayer().addTo(dMap);drawRoute(dMap);
+  const saved=load(K.bus,null);bus=(saved&&saved.s!==undefined)?Object.assign(defaultBus(),saved):defaultBus();
+  cfg.limit=bus.limit||80;$('setLimit').value=cfg.limit;$('setMode').value=bus.mode;
+  dMarker=L.marker([bus.lat,bus.lng],{icon:busIcon()}).addTo(dMap).bindPopup('<b>🚍 Route R-42</b>');
+  dTrail=L.polyline([],{color:'#22d3a0',weight:3,opacity:.8}).addTo(dMap);
+  $('dLegend')&&0;$('dSeatLegend').innerHTML=legendHtml();
+  renderLog();renderAlerts(false);renderChat();dRenderPax();loadFaceModels();
+  setMode(bus.mode);tickTimer=setInterval(driverTick,1000);driverTick();
+  setTimeout(()=>dMap.invalidateSize(),300);
+}
+function setMode(m){
+  bus.mode=m;if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}
+  if(m==='gps'){
+    if(!navigator.geolocation){toast('Geolocation not supported — staying in simulation.','warn');$('setMode').value='sim';bus.mode='sim';return}
+    $('gpsStatus').textContent='📡 Waiting for GPS fix…';let last=null;
+    watchId=navigator.geolocation.watchPosition(p=>{
+      const pt={lat:p.coords.latitude,lng:p.coords.longitude};
+      if(last){const d=hav(last.pt,pt);if(d>3){bus.dist+=d/1000;bus.heading=bearing(last.pt,pt)}if(p.coords.speed==null||isNaN(p.coords.speed))bus.speed=clamp(d/Math.max(1,(p.timestamp-last.t)/1000)*3.6,0,150)}
+      if(p.coords.speed!=null&&!isNaN(p.coords.speed))bus.speed=p.coords.speed*3.6;
+      bus.lat=pt.lat;bus.lng=pt.lng;last={pt,t:p.timestamp};bus.gpsTs=Date.now();
+      $('gpsStatus').textContent='📡 GPS locked (±'+Math.round(p.coords.accuracy)+' m)';
+    },e=>{$('gpsStatus').textContent='GPS error: '+e.message},{enableHighAccuracy:true,timeout:15000,maximumAge:2000});
+  }else $('gpsStatus').textContent='🧪 Simulated route';
+}
+function setDoor(open,auto){
+  if(bus.door===open)return;bus.door=open;
+  if(open&&bus.speed>5&&!auto){addAlert('warn','🚪 Door opened while moving!','driver')}
+}
+function arrive(i){
+  bus.idx=i;bus.s=0;bus.speed=0;bus.dwell=8;bus.seq++;bus.arrived=STOPS[i].n;
+  if(i===STOPS.length-1){bus.dir=-1;bus.trips++}else if(i===0){bus.dir=1;bus.trips++}
+  bus.nextIdx=i+bus.dir;bus.nextStop=STOPS[bus.nextIdx].n;bus.lat=STOPS[i].lat;bus.lng=STOPS[i].lng;setDoor(true,true);
+  // auto alight
+  const pax=getPax();let out=0;pax.forEach(p=>{if(p.status==='Boarded'&&p.to===STOPS[i].n){p.status='Left';out++}});
+  if(out){setPax(pax)}
+  logEv(`Arrived at ${STOPS[i].n}${out?` — ${out} alighted`:''}`);
+  say('Arriving at '+STOPS[i].n+'. Next stop '+bus.nextStop);
+  const waiting=getPax().filter(p=>p.status==='Booked'&&p.from===STOPS[i].n).length;
+  if(waiting)toast(`${waiting} booked passenger(s) waiting at ${STOPS[i].n} — verify tickets.`,'info');
+  dRenderPax();
+}
+function simStep(){
+  const from=STOPS[bus.idx],nextIdx=clamp(bus.idx+bus.dir,0,STOPS.length-1),to=STOPS[nextIdx],len=hav(from,to);
+  bus.nextIdx=nextIdx;bus.nextStop=to.n;let target;
+  if(bus.dwell>0){bus.dwell--;target=0;bus.speed=0;if(bus.dwell===0)setDoor(false,true)}
+  else if(!bus.engine)target=0;
+  else{target=cfg.cruise+Math.sin(Date.now()/5000)*6;const rem=len-bus.s;target=Math.min(target,Math.max(12,rem/6))}
+  bus.speed=Math.max(0,bus.speed+clamp(target-bus.speed,-10,4));
+  if(bus.dwell===0&&bus.engine){const step=bus.speed/3.6;bus.s+=step;bus.dist+=step/1000;if(bus.s>=len-4)return arrive(nextIdx)}
+  const f=clamp(bus.s/len,0,1);bus.lat=from.lat+(to.lat-from.lat)*f;bus.lng=from.lng+(to.lng-from.lng)*f;bus.heading=bearing(from,to);
+  bus.etaMin=Math.max(0.1,(len-bus.s)/(Math.max(bus.speed,20)/3.6)/60);
+}
+function gpsStep(){
+  if(bus.gpsTs&&Date.now()-bus.gpsTs>10000)bus.speed=Math.max(0,bus.speed-5);
+  let best=0,bd=1e12;STOPS.forEach((s,i)=>{const d=hav(bus,s);if(d<bd){bd=d;best=i}});
+  if(bd<60&&bus.arrived!==STOPS[best].n){bus.idx=best;bus.arrived=STOPS[best].n;bus.seq++;logEv('Reached '+STOPS[best].n);say('Arriving at '+STOPS[best].n);
+    const pax=getPax();pax.forEach(p=>{if(p.status==='Boarded'&&p.to===STOPS[best].n)p.status='Left'});setPax(pax)}
+  if(bd>200&&bus.arrived===STOPS[best].n)bus.arrived='';
+  const cand=STOPS.map((s,i)=>({i,d:hav(bus,s)})).filter(x=>STOPS[x.i].n!==bus.arrived).sort((a,b)=>a.d-b.d)[0];
+  if(cand){bus.nextIdx=cand.i;bus.nextStop=STOPS[cand.i].n;bus.etaMin=cand.d/(Math.max(bus.speed,20)/3.6)/60}
+  bus.dwell=0;
+}
+function driverTick(){
+  if(bus.mode==='sim')simStep();else gpsStep();
+  const mv=bus.speed>0;
+  if(bus.engine)bus.fuel=Math.max(0,bus.fuel-(0.0015+bus.speed*0.00006));
+  bus.temp=+(clamp(bus.temp+(Math.random()-.5)*.4,22,34)).toFixed(1);bus.hum=Math.round(clamp(bus.hum+(Math.random()-.5)*3,40,85));
+  bus.rpm=bus.engine?Math.round(800+bus.speed*22):0;
+  bus.occ=getPax().filter(p=>p.status==='Boarded').length;bus.limit=cfg.limit;bus.ts=Date.now();
+  speedHist.push(bus.speed);if(speedHist.length>120)speedHist.shift();fuelHist.push(bus.fuel);if(fuelHist.length>120)fuelHist.shift();
+  const now=Date.now();
+  if(bus.speed>cfg.limit&&now-lastWarn.over>10000){lastWarn.over=now;addAlert('crit',`Overspeed! ${Math.round(bus.speed)} km/h (limit ${cfg.limit})`,'driver');beep()}
+  if(bus.fuel<15&&now-lastWarn.fuel>60000){lastWarn.fuel=now;addAlert('warn','Low fuel: '+bus.fuel.toFixed(0)+'%','system')}
+  if(bus.fuel<=0&&bus.engine){bus.engine=false;addAlert('crit','Out of fuel — engine stopped','system')}
+  if(bus.door&&mv&&bus.speed>5&&now-lastWarn.door>15000){lastWarn.door=now;addAlert('warn','🚪 Door open while moving!','system')}
+  save(K.bus,bus);updateDriverUI();
+}
+function updateDriverUI(){
+  $('dSpeed').textContent=Math.round(bus.speed);$('dFuel').textContent=bus.fuel.toFixed(0);
+  const eng=$('dEngine');eng.textContent=bus.engine?'ON':'OFF';eng.style.color=bus.engine?'var(--green)':'var(--red)';
+  const dr=$('dDoor');dr.textContent=bus.door?'OPEN':'CLOSED';dr.style.color=bus.door?'var(--orange)':'var(--green)';
+  $('dPax').textContent=bus.occ;$('dPaxSub').textContent='/ '+SEATS+' seats';
+  $('dNext').textContent=bus.nextStop;$('dEta').textContent=bus.dwell>0?'At stop · '+bus.dwell+'s':'ETA '+bus.etaMin.toFixed(1)+' min';
+  $('dTemp').textContent=bus.temp;$('dHum').textContent=bus.hum;$('dRpm').textContent=bus.rpm;$('dDist').textContent=bus.dist.toFixed(2);
+  $('dTimeline').innerHTML=timelineHtml(bus);
+  dMarker.setLatLng([bus.lat,bus.lng]);if(bus.speed>0.5||!dTrail.getLatLngs().length)dTrail.addLatLng([bus.lat,bus.lng]);
+  if(dTrail.getLatLngs().length>800)dTrail.setLatLngs(dTrail.getLatLngs().slice(-400));
+  if($('followBus').checked&&$('d-over').classList.contains('active'))dMap.panTo([bus.lat,bus.lng],{animate:true,duration:.8});
+  $('dLive').className='live-dot';$('dLive').textContent=bus.mode==='gps'?'GPS LIVE':'SIM LIVE';
+  if($('d-over').classList.contains('active'))drawCharts();
+  if($('d-ana').classList.contains('active'))renderAnalytics();
+}
+function drawCharts(){drawGauge($('gauge'),bus.speed,120,cfg.limit);lineChart($('speedChart'),speedHist,120,'#38bdf8',cfg.limit)}
 
-      if (!isDriver && pMap && pBusMarker) {
-        pBusMarker.setLatLng([lat, lng]);
-        pMap.panTo([lat, lng]);
-        $('pSpeed').textContent = kmh.toFixed(1);
-      }
-    },
-    function(err) { console.warn('GPS:', err.message); },
-    { enableHighAccuracy: true, timeout: 12000 }
-  );
+/* driver controls */
+$('bEngine').onclick=()=>{bus.engine=!bus.engine;logEv('Engine '+(bus.engine?'started':'stopped'))};
+$('bDoor').onclick=()=>{setDoor(!bus.door,false);logEv('Door '+(bus.door?'opened':'closed'))};
+$('bTest').onclick=()=>{addAlert('info','Manual test alert','driver');toast('⚠️ Manual test alert','warn');beep()};
+$('bEmergency').onclick=()=>{bus.speed=0;bus.engine=false;bus.dwell=0;addAlert('crit','🛑 Emergency stop activated!','driver');sysChat('🛑 Emergency stop activated — please remain seated.');beep()};
+$('bRefuel').onclick=()=>{bus.fuel=100;logEv('Refuelled to 100%');toast('Fuel tank full','ok')};
+$('bResetTrip').onclick=()=>{if(!confirm('Reset trip distance and position?'))return;const d=defaultBus();Object.assign(bus,{idx:0,dir:1,s:0,dist:0,dwell:4,trips:0,lat:d.lat,lng:d.lng,nextIdx:1,nextStop:STOPS[1].n,arrived:STOPS[0].n});dTrail.setLatLngs([]);speedHist=[];logEv('Trip reset')};
+$('bWipe').onclick=()=>{if(!confirm('Delete ALL passengers, chat, alerts and logs on this device?'))return;[K.pax,K.chat,K.alerts,K.log].forEach(k=>localStorage.removeItem(k));renderLog();renderAlerts(false);renderChat();dRenderPax();toast('Data cleared','ok')};
+$('bVoice').onclick=()=>{voiceOn=!voiceOn;$('bVoice').textContent=voiceOn?'🔊 Announcements On':'🔇 Announcements Off';if(voiceOn)say('Announcements enabled')};
+$('setMode').onchange=e=>setMode(e.target.value);
+$('setLimit').onchange=e=>{cfg.limit=clamp(+e.target.value||80,20,120);e.target.value=cfg.limit};
+$('setCruise').oninput=e=>{cfg.cruise=+e.target.value;$('cruiseVal').textContent=cfg.cruise};
+$('bCamOn').onclick=()=>dStartCam();$('bCamOff').onclick=()=>dStopCam();
+
+/* driver passenger table */
+function statusBadge(s){return {Booked:'badge-orange',Boarded:'badge-green',Left:'badge-blue',Cancelled:'badge-gray'}[s]||'badge-gray'}
+function dRenderPax(){
+  if(!$('dTableBody'))return;const all=getPax(),q=$('dSearch').value.toLowerCase(),f=$('dFilter').value;
+  const rows=all.filter(p=>(f==='all'||p.status===f)&&(p.name.toLowerCase().includes(q)||p.ticket.toLowerCase().includes(q)));
+  $('dTableEmpty').style.display=rows.length?'none':'block';$('dPaxCount').textContent=rows.length+' ticket'+(rows.length!==1?'s':'');
+  $('dTableBody').innerHTML=rows.map(p=>`<tr><td class="mono">${esc(p.ticket)}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.age)} / ${esc(p.gender)}</td><td>${esc(p.seat)}</td><td>${esc(p.from)} → ${esc(p.to)}</td><td>₹${esc(p.fare)} <span class="badge ${p.payment==='Paid'?'badge-green':'badge-orange'}">${esc(p.payment)}</span></td><td><span class="badge ${statusBadge(p.status)}">${esc(p.status)}</span></td><td><div class="row-actions">${p.status==='Booked'?`<button class="btn btn-ok btn-xs" data-act="board" data-id="${p.id}">Board</button>`:''}${p.status==='Boarded'?`<button class="btn btn-ghost btn-xs" data-act="left" data-id="${p.id}">Drop</button>`:''}${ACTIVE.includes(p.status)?`<button class="btn btn-danger btn-xs" data-act="cancel" data-id="${p.id}">Cancel</button>`:''}<button class="btn btn-ghost btn-xs" data-act="ticket" data-id="${p.id}">🎫</button></div></td></tr>`).join('');
+  drawSeats('dSeatRows',{driver:true});
+}
+$('dSearch').oninput=dRenderPax;$('dFilter').onchange=dRenderPax;
+function setStatus(id,status,msg){const d=getPax(),p=d.find(x=>x.id===id);if(!p)return;p.status=status;if(status==='Boarded'&&p.payment==='Pending'){p.payment='Paid';}setPax(d);if(msg)logEv(msg+' — '+p.name+' (seat '+p.seat+')');dRenderPax();pRender()}
+$('bVerify').onclick=()=>{
+  const code=$('verifyCode').value.trim().toUpperCase(),m=$('verifyMsg');if(!code)return;
+  const p=getPax().find(x=>x.ticket.toUpperCase()===code);
+  if(!p){m.style.color='var(--red)';m.textContent='❌ Ticket not found.';return}
+  if(p.status==='Boarded'){m.style.color='var(--orange)';m.textContent='⚠️ Already boarded: '+p.name;return}
+  if(p.status!=='Booked'){m.style.color='var(--red)';m.textContent='❌ Ticket status is '+p.status+'.';return}
+  if(p.payment==='Pending'&&!confirm('Fare ₹'+p.fare+' is unpaid. Mark as cash-collected and board?')){m.style.color='var(--orange)';m.textContent='Payment pending for '+p.name;return}
+  setStatus(p.id,'Boarded','Boarded (verified)');m.style.color='var(--green)';m.textContent='✅ '+p.name+' boarded — seat '+p.seat+' ('+p.from+' → '+p.to+')';$('verifyCode').value='';
+};
+$('verifyCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('bVerify').click()});
+
+/* analytics */
+function renderAnalytics(){
+  const all=getPax(),valid=all.filter(p=>p.status!=='Cancelled');
+  const paid=valid.filter(p=>p.payment==='Paid').reduce((s,p)=>s+(+p.fare||0),0),pend=valid.filter(p=>p.payment!=='Paid').reduce((s,p)=>s+(+p.fare||0),0);
+  const avg=speedHist.length?speedHist.reduce((a,b)=>a+b,0)/speedHist.length:0;
+  $('kpis').innerHTML=[['Tickets sold',valid.length],['On board now',bus.occ+' / '+SEATS],['Revenue (paid)','₹'+paid],['Pending fares','₹'+pend],['Occupancy',Math.round(bus.occ/SEATS*100)+'%'],['Trips completed',bus.trips],['Distance',bus.dist.toFixed(1)+' km'],['Avg speed',avg.toFixed(0)+' km/h']].map(x=>`<div class="kpi">${x[0]}<b>${esc(x[1])}</b></div>`).join('');
+  const counts=STOPS.map(s=>valid.filter(p=>p.from===s.n).length),mx=Math.max(1,...counts);
+  $('stopBars').innerHTML=STOPS.map((s,i)=>`<div class="bar-row"><span>${esc(s.n)}</span><div class="bar" style="width:${counts[i]/mx*60}%"></div><b>${counts[i]}</b></div>`).join('');
+  lineChart($('fuelChart'),fuelHist,100,'#fb923c');
 }
 
-function dStartTelemetry() {
-  dSimInterval = setInterval(function() {
-    if (dEngineOn) {
-      dSimSpeed = Math.max(0, Math.min(80, dSimSpeed + (Math.random() * 6 - 2)));
-      dSimDist += dSimSpeed / 3600;
-    } else {
-      dSimSpeed = Math.max(0, dSimSpeed - 5);
-    }
-    $('dTemp').textContent = (24 + Math.random() * 6).toFixed(1);
-    $('dHum').textContent  = Math.round(50 + Math.random() * 30);
-    $('dRpm').textContent  = dEngineOn ? Math.round(1200 + dSimSpeed * 20) : '0';
-    if (!dLastPos) {
-      $('dSpeed').textContent = Math.round(dSimSpeed);
-      $('dDist').textContent  = dSimDist.toFixed(1);
-    }
-    if (dSimSpeed > 70) dTriggerAlert('⚠️ Overspeed! ' + Math.round(dSimSpeed) + ' km/h');
-    drawBus();
-  }, 1500);
-}
-
-function dToggleEngine() {
-  dEngineOn = !dEngineOn;
-  var el = $('dEngine');
-  el.textContent  = dEngineOn ? 'ON' : 'OFF';
-  el.style.color  = dEngineOn ? 'var(--green)' : 'var(--red)';
-}
-
-function dToggleDoor() {
-  dDoorOpen = !dDoorOpen;
-  var el = $('dDoor');
-  el.textContent = dDoorOpen ? 'OPEN' : 'CLOSED';
-  el.style.color  = dDoorOpen ? 'var(--green)' : 'var(--red)';
-  if (dDoorOpen) dTriggerAlert('🚪 Door opened while moving!');
-}
-
-function dRefreshAll() { dLoadPassengers(); }
-
-function dEmergencyStop() {
-  dSimSpeed = 0;
-  dEngineOn = false;
-  $('dEngine').textContent = 'OFF';
-  $('dEngine').style.color = 'var(--red)';
-  dTriggerAlert('🛑 Emergency stop activated!');
-}
-
-function dTriggerAlert(msg) {
-  var b = $('driverAlert');
-  b.textContent  = msg;
-  b.style.display = 'block';
-  setTimeout(function() { b.style.display = 'none'; }, 4000);
-}
-
-function dExport() {
-  var data = getPassengers();
-  if (!data.length) { alert('No data to export.'); return; }
-  var blob = new Blob([JSON.stringify({
-    timestamp: new Date().toISOString(),
-    speed: Math.round(dSimSpeed),
-    distance: dSimDist.toFixed(2),
-    passengers: data
-  }, null, 2)], { type: 'application/json' });
-  var a = document.createElement('a');
-  a.href     = URL.createObjectURL(blob);
-  a.download = 'bus_report_' + new Date().toISOString().slice(0, 10) + '.json';
-  a.click();
-}
-
-function pStartTelemetry() {
-  setInterval(function() {
-    $('pTemp').textContent = (24 + Math.random() * 6).toFixed(1);
-  }, 2000);
-}
-
-function getPassengers() {
-  return JSON.parse(localStorage.getItem('busPassengers') || '[]');
-}
-function savePassengers(d) {
-  localStorage.setItem('busPassengers', JSON.stringify(d));
-}
-
-$('pPhoto').onchange = function(e) {
-  var file = e.target.files[0];
-  if (!file) return;
-  var reader = new FileReader();
-  reader.onload = function() {
-    uploadedPhoto = reader.result;
-    $('pPreview').src = uploadedPhoto;
-    $('pPreview').style.display = 'block';
-  };
-  reader.readAsDataURL(file);
+/* export */
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('bExpJson').onclick=()=>{const pax=getPax().map(p=>{const q=Object.assign({},p);delete q.photo;return q});download('bus_report_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({generated:new Date().toISOString(),bus,passengers:pax,alerts:load(K.alerts,[]),log:load(K.log,[])},null,2),'application/json')};
+$('bExpCsv').onclick=()=>{
+  const pax=getPax();if(!pax.length)return toast('No passengers to export.','warn');
+  const cols=['ticket','name','age','gender','phone','email','seat','from','to','fare','payment','status','luggage','emergency','notes','time'];
+  const cell=v=>{let s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  download('passengers_'+new Date().toISOString().slice(0,10)+'.csv',[cols.join(',')].concat(pax.map(p=>cols.map(c=>cell(p[c])).join(','))).join('\n'),'text/csv');
 };
 
-function pAddPassenger() {
-  var name = $('pName').value.trim();
-  var seat = $('pSeat').value.trim();
-  if (!name) { alert('Enter a passenger name.'); return; }
-  if (!seat) { alert('Enter a seat number.'); return; }
-  var data = getPassengers();
-  if (data.find(function(x) { return x.seat === seat; })) {
-    alert('Seat ' + seat + ' already occupied.'); return;
-  }
-  data.push({
-    id: Date.now(),
-    ticket: 'TKT-' + String(Math.floor(Math.random() * 90000) + 10000),
-    name:      name,
-    age:       $('pAge').value      || '—',
-    gender:    $('pGender').value,
-    phone:     $('pPhone').value    || '—',
-    email:     $('pEmail').value    || '—',
-    from:      $('pFrom').value     || '—',
-    to:        $('pTo').value       || '—',
-    seat:      seat,
-    payment:   $('pPayment').value,
-    luggage:   $('pLuggage').value  || '0',
-    emergency: $('pEmergency').value|| '—',
-    notes:     $('pNotes').value    || '',
-    time:      new Date().toLocaleString(),
-    status:    'Boarded',
-    photo:     uploadedPhoto
-  });
-  savePassengers(data);
-  ['pName','pAge','pPhone','pEmail','pFrom','pTo','pSeat','pLuggage','pEmergency','pNotes']
-    .forEach(function(id) { $(id).value = ''; });
-  $('pGender').value  = 'Male';
-  $('pPayment').value = 'Paid';
-  $('pPhoto').value   = '';
-  $('pPreview').style.display = 'none';
-  uploadedPhoto = '';
-  pLoadPassengers();
-  dLoadPassengers();
-  alert('Passenger added!');
+/* ============ face AI / driver safety ============ */
+let driverStream=null,faceTimer=null,faceReady=false,landReady=false,faceBusy=false,closedSince=0,lastFace=Date.now();
+async function loadFaceModels(){
+  const st=$('faceStatus'),base='https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights';
+  try{await faceapi.nets.tinyFaceDetector.loadFromUri(base);faceReady=true;st.textContent='Face AI: detector ready ✓';st.style.color='var(--green)'}catch(e){st.textContent='Face AI: unavailable (CDN blocked)';return}
+  try{await faceapi.nets.faceLandmark68TinyNet.loadFromUri(base);landReady=true;st.textContent='Face AI: detector + drowsiness model ready ✓'}catch(e){}
+}
+function ear(p){const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);return (d(p[1],p[5])+d(p[2],p[4]))/(2*d(p[0],p[3]))}
+async function dStartCam(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast('Camera not supported (needs HTTPS or localhost).','err');
+  try{
+    driverStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    const v=$('driverCam');v.srcObject=driverStream;
+    v.onloadedmetadata=()=>{const w=setInterval(()=>{if(faceReady){clearInterval(w);startFaceDet(v)}},500)};
+    document.querySelector('[data-tab="d-safe"]').click();
+  }catch(e){toast(e.name==='NotAllowedError'?'Camera permission denied.':'Camera error: '+e.message,'err')}
+}
+function startFaceDet(v){
+  if(faceTimer)clearInterval(faceTimer);const ov=$('driverFaceCanvas'),ctx=ov.getContext('2d');lastFace=Date.now();
+  faceTimer=setInterval(async()=>{
+    if(faceBusy||v.readyState<2)return;faceBusy=true;
+    try{
+      const opt=new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:.5});
+      let res=faceapi.detectAllFaces(v,opt);const out=landReady?await res.withFaceLandmarks(true):await res;
+      ov.width=v.videoWidth;ov.height=v.videoHeight;ctx.clearRect(0,0,ov.width,ov.height);
+      const now=Date.now();
+      out.forEach((r,i)=>{const b=(r.detection||r).box;ctx.strokeStyle='#22d3a0';ctx.lineWidth=2;ctx.strokeRect(b.x,b.y,b.width,b.height);ctx.fillStyle='#22d3a0';ctx.font='bold 13px monospace';ctx.fillText(i===0?'Driver':'Face '+(i+1),b.x+3,b.y-5)});
+      $('driverFaceCount').textContent='Faces detected: '+out.length;$('driverFacePill').textContent='👤 '+out.length+' face'+(out.length!==1?'s':'');
+      if(out.length){lastFace=now;
+        if(landReady&&out[0].landmarks){
+          const pts=out[0].landmarks.positions,e=(ear(pts.slice(36,42))+ear(pts.slice(42,48)))/2;
+          pts.slice(36,48).forEach(p=>{ctx.fillStyle='#38bdf8';ctx.fillRect(p.x-1,p.y-1,3,3)});
+          $('earStatus').textContent='Eye openness: '+e.toFixed(2)+(e<.2?' (closed)':'');
+          if(e<.2){if(!closedSince)closedSince=now;if(now-closedSince>2000&&now-lastWarn.drowsy>8000){lastWarn.drowsy=now;addAlert('crit','😴 Driver appears drowsy — eyes closed >2s','camera');beep();say('Warning. Driver drowsiness detected.')}}else closedSince=0;
+        }
+      }else if(bus.speed>5&&now-lastFace>6000&&now-lastWarn.absent>15000){lastWarn.absent=now;addAlert('warn','Driver not visible to camera while moving','camera');beep()}
+    }catch(e){}
+    faceBusy=false;
+  },400);
+}
+function dStopCam(){
+  if(faceTimer){clearInterval(faceTimer);faceTimer=null}
+  if(driverStream){driverStream.getTracks().forEach(t=>t.stop());driverStream=null}
+  const v=$('driverCam');if(v)v.srcObject=null;const ov=$('driverFaceCanvas');if(ov)ov.getContext('2d').clearRect(0,0,ov.width,ov.height);
+  $('driverFaceCount').textContent='Faces detected: 0';$('driverFacePill').textContent='👤 0 faces';$('earStatus').textContent='Eye openness: —';
 }
 
-function pExport() {
-  var data = getPassengers();
-  if (!data.length) { alert('No data to export.'); return; }
-  var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  var a = document.createElement('a');
-  a.href     = URL.createObjectURL(blob);
-  a.download = 'passengers_' + new Date().toISOString().slice(0, 10) + '.json';
-  a.click();
+/* ============ PASSENGER ============ */
+let uploadedPhoto='',lastMapLinkUrl='',lastSeq=-1,notified={};
+function startPassenger(){
+  show('passengerPage');$('paxUserLabel').textContent='👤 '+session.user;
+  setupTabs('pTabs',document.querySelector('#passengerPage .content'));
+  const opts=STOPS.map(s=>`<option>${esc(s.n)}</option>`).join('');$('pFrom').innerHTML=opts;$('pTo').innerHTML=opts;$('pTo').selectedIndex=STOPS.length-1;
+  $('pName').value=session.user;
+  pMap=L.map('passengerMap').setView([STOPS[0].lat,STOPS[0].lng],13);tileLayer().addTo(pMap);drawRoute(pMap);
+  pMarker=L.marker([STOPS[0].lat,STOPS[0].lng],{icon:busIcon()}).addTo(pMap).bindPopup('<b>🚍 Route R-42</b>');
+  $('pBookLegend').innerHTML=legendHtml();$('pSeatLegend').innerHTML=legendHtml();
+  if(navigator.geolocation)pWatchId=navigator.geolocation.watchPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];if(!pMeMarker)pMeMarker=L.circleMarker(ll,{radius:8,color:'#a78bfa',fillColor:'#a78bfa',fillOpacity:.8}).addTo(pMap).bindTooltip('You');else pMeMarker.setLatLng(ll)},()=>{},{enableHighAccuracy:false,maximumAge:15000});
+  pRender();renderChat();updatePassengerBus();updateFare();
+  setInterval(updatePassengerBus,1000);setTimeout(()=>pMap.invalidateSize(),300);
 }
-
-function renderTable(tbodyId, emptyId, countId, data) {
-  var tbody = $(tbodyId);
-  tbody.innerHTML = '';
-  $(emptyId).style.display = data.length ? 'none' : 'block';
-  if (countId) $(countId).textContent = data.length + ' passenger' + (data.length !== 1 ? 's' : '');
-  data.forEach(function(p) {
-    var tr  = document.createElement('tr');
-    var sc  = p.status === 'Boarded' ? 'badge-green' : 'badge-red';
-    tr.innerHTML =
-      '<td><span class="ticket-code">' + p.ticket + '</span></td>' +
-      '<td><b>' + p.name + '</b></td>' +
-      '<td>' + p.age + ' / ' + p.gender + '</td>' +
-      '<td>' + p.seat + '</td>' +
-      '<td>' + p.from + ' → ' + p.to + '</td>' +
-      '<td>' + p.payment + '</td>' +
-      '<td style="font-size:11px;color:var(--text-muted)">' + p.time + '</td>' +
-      '<td><span class="badge ' + sc + '" style="cursor:pointer" onclick="toggleStatus(' + p.id + ')">' + p.status + '</span></td>';
-    tbody.appendChild(tr);
-  });
-}
-
-function renderCards(cardsId, emptyId, data) {
-  var el = $(cardsId);
-  if (!el) return;
-  el.innerHTML = '';
-  $(emptyId).style.display = data.length ? 'none' : 'block';
-  data.forEach(function(p) {
-    var card = document.createElement('div');
-    card.className = 'p-card';
-    var av   = p.photo
-      ? '<img class="p-card-avatar" src="' + p.photo + '" alt="' + p.name + '" style="width:48px;height:48px;">'
-      : '<div class="p-card-avatar">🧍</div>';
-    var payC = p.payment === 'Paid' ? 'var(--green)' : 'var(--orange)';
-    var stC  = p.status  === 'Boarded' ? 'var(--green)' : 'var(--red)';
-    card.innerHTML =
-      '<div style="display:flex;align-items:center;gap:10px;">' + av +
-        '<div><div class="p-card-name">' + p.name + '</div>' +
-        '<div class="p-card-sub">' + p.age + ' · ' + p.gender + '</div></div></div>' +
-      '<div style="font-size:12px;color:var(--accent)">📍 ' + p.from + ' → ' + p.to + '</div>' +
-      '<div style="font-size:11px;color:var(--text-muted)">Seat <b>' + p.seat + '</b> · Luggage: ' + p.luggage + '</div>' +
-      '<div style="font-size:11px;display:flex;justify-content:space-between;">' +
-        '<span style="color:' + payC + '">' + p.payment + '</span>' +
-        '<span style="color:' + stC  + '">' + p.status  + '</span></div>' +
-      '<div class="ticket-code">' + p.ticket + '</div>';
-    el.appendChild(card);
-  });
-}
-
-function drawSeats(occupied, rowsId) {
-  var container = $(rowsId);
-  if (!container) return;
-  container.innerHTML = '';
-  for (var row = 0; row < 10; row++) {
-    var rowEl = document.createElement('div');
-    rowEl.className = 'seat-row';
-    for (var col = 0; col < 5; col++) {
-      if (col === 2) {
-        var a = document.createElement('div');
-        a.className = 'aisle';
-        rowEl.appendChild(a);
-        continue;
-      }
-      var seatNum = row * 4 + (col < 2 ? col + 1 : col);
-      var isOcc   = occupied.indexOf(seatNum) !== -1;
-      var btn     = document.createElement('div');
-      btn.className = 'seat-btn ' + (isOcc ? 'seat-booked' : 'seat-free');
-      btn.textContent = 'S' + seatNum;
-      rowEl.appendChild(btn);
-    }
-    container.appendChild(rowEl);
-  }
-}
-
-function dLoadPassengers() {
-  var all      = getPassengers();
-  var q        = $('dSearch') ? $('dSearch').value.toLowerCase() : '';
-  var filtered = all.filter(function(p) { return p.name.toLowerCase().indexOf(q) !== -1; });
-  renderTable('dTableBody', 'dTableEmpty', 'dPaxCount', filtered);
-  drawSeats(all.map(function(p) { return Number(p.seat); }), 'dSeatRows');
-  $('dPax').textContent = all.filter(function(p) { return p.status === 'Boarded'; }).length;
-}
-
-function pLoadPassengers() {
-  var all      = getPassengers();
-  var q        = $('pSearch') ? $('pSearch').value.toLowerCase() : '';
-  var filtered = all.filter(function(p) { return p.name.toLowerCase().indexOf(q) !== -1; });
-  renderTable('pTableBody', 'pTableEmpty', 'pPaxCount', filtered);
-  renderCards('pCards', 'pCardsEmpty', filtered);
-  drawSeats(all.map(function(p) { return Number(p.seat); }), 'pSeatRows');
-}
-
-function toggleStatus(id) {
-  var data = getPassengers();
-  var p    = data.find(function(x) { return x.id === id; });
-  if (p) p.status = p.status === 'Boarded' ? 'Left' : 'Boarded';
-  savePassengers(data);
-  dLoadPassengers();
-  pLoadPassengers();
-}
-
-var CHAT_KEY = 'busTeamChat';
-
-function getChatMessages() {
-  return JSON.parse(localStorage.getItem(CHAT_KEY) || '[]');
-}
-function saveChatMessages(msgs) {
-  localStorage.setItem(CHAT_KEY, JSON.stringify(msgs));
-}
-
-function sendChat(role) {
-  var inputId = role === 'driver' ? 'driverChatInput' : 'paxChatInput';
-  var input   = $(inputId);
-  var text    = input.value.trim();
-  if (!text) return;
-  var user = localStorage.getItem('busSession') || 'Unknown';
-  var now  = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  var msgs = getChatMessages();
-  msgs.push({ user: user, text: text, time: now, ts: Date.now() });
-  if (msgs.length > 200) msgs.splice(0, msgs.length - 200);
-  saveChatMessages(msgs);
-  input.value = '';
-  renderChatMessages();
-}
-
-function renderChatMessages() {
-  var msgs        = getChatMessages();
-  var currentUser = localStorage.getItem('busSession') || '';
-  ['driverChatMessages','paxChatMessages'].forEach(function(boxId) {
-    var box = $(boxId);
-    if (!box) return;
-    var wasAtBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
-    box.innerHTML = '';
-    if (!msgs.length) {
-      box.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:20px 0;">No messages yet. Start the conversation!</div>';
-      return;
-    }
-    msgs.forEach(function(m) {
-      var isOwn = m.user === currentUser;
-      var div   = document.createElement('div');
-      div.className  = 'chat-msg';
-      div.style.alignItems = isOwn ? 'flex-end' : 'flex-start';
-      div.innerHTML =
-        '<span class="chat-msg-author">' + m.user + ' · ' + m.time + '</span>' +
-        '<span class="chat-msg-body' + (isOwn ? ' own' : '') + '">' + m.text + '</span>';
-      box.appendChild(div);
-    });
-    if (wasAtBottom) box.scrollTop = box.scrollHeight;
-  });
-}
-
-function generateMapLink() {
-  var btn    = $('getLocationBtn');
-  var status = $('mapLinkStatus');
-  var result = $('mapLinkResult');
-
-  btn.disabled    = true;
-  btn.textContent = '⏳ Getting location…';
-  status.textContent = 'Requesting GPS permission…';
-  status.className   = 'map-link-status';
-
-  if (!navigator.geolocation) {
-    status.textContent = '❌ Geolocation is not supported by your browser.';
-    status.className   = 'map-link-status err';
-    btn.disabled       = false;
-    btn.textContent    = '📍 Get My Location Link';
-    return;
-  }
-
-  navigator.geolocation.getCurrentPosition(
-    function(pos) {
-      var lat = pos.coords.latitude.toFixed(6);
-      var lng = pos.coords.longitude.toFixed(6);
-      var acc = pos.coords.accuracy ? Math.round(pos.coords.accuracy) + 'm accuracy' : '';
-      var url = 'https://www.google.com/maps?q=' + lat + ',' + lng;
-      lastMapLinkUrl = url;
-
-      var anchor    = $('mapLinkAnchor');
-      anchor.href   = url;
-      anchor.textContent = url;
-
-      $('mapLinkCoords').textContent = 'Lat: ' + lat + ', Lng: ' + lng + (acc ? ' · ' + acc : '');
-      result.style.display = 'block';
-      status.textContent   = '✅ Location found!';
-      status.className     = 'map-link-status ok';
-      btn.disabled         = false;
-      btn.textContent      = '🔄 Refresh Location';
-    },
-    function(err) {
-      var msg = '❌ Could not get location.';
-      if (err.code === 1) msg = '❌ Permission denied. Please allow location access.';
-      else if (err.code === 2) msg = '❌ Position unavailable. Try again.';
-      else if (err.code === 3) msg = '❌ Request timed out. Try again.';
-      status.textContent = msg;
-      status.className   = 'map-link-status err';
-      btn.disabled       = false;
-      btn.textContent    = '📍 Get My Location Link';
-    },
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-  );
-}
-
-function copyMapLink() {
-  if (!lastMapLinkUrl) return;
-  navigator.clipboard.writeText(lastMapLinkUrl)
-    .then(function() {
-      $('mapLinkStatus').textContent = '✅ Link copied to clipboard!';
-      $('mapLinkStatus').className   = 'map-link-status ok';
-    })
-    .catch(function() { prompt('Copy this link:', lastMapLinkUrl); });
-}
-
-function shareMapLink() {
-  if (!lastMapLinkUrl) return;
-  if (navigator.share) {
-    navigator.share({ title: 'My Bus Location', text: 'My current location:', url: lastMapLinkUrl })
-      .catch(function() {});
-  } else {
-    copyMapLink();
-  }
-}
-
-function initBusCanvas() {
-  busCanv = $('busCanvas');
-  bctx    = busCanv.getContext('2d');
-  var wrap = $('busCanvasWrap');
-  busCanv.width  = wrap.offsetWidth;
-  busCanv.height = wrap.offsetHeight;
-  window.addEventListener('resize', function() {
-    busCanv.width  = wrap.offsetWidth;
-    busCanv.height = wrap.offsetHeight;
-  });
-  drawBus();
-}
-
-function drawBus() {
-  if (!bctx) return;
-  var w = busCanv.width, h = busCanv.height;
-  bctx.clearRect(0, 0, w, h);
-  busAngle += 0.012;
-  var cx = w / 2, cy = h / 2;
-  var scaleX = Math.cos(busAngle);
-  var bw = 180, bh = 70;
-  var bx = cx - bw / 2, by = cy - bh / 2;
-
-  bctx.save();
-  bctx.scale(scaleX, 1);
-  bctx.translate(cx * (1 - scaleX) / scaleX, 0);
-
-  // Bus body
-  bctx.fillStyle   = '#1e3a5f';
-  bctx.strokeStyle = '#38bdf8';
-  bctx.lineWidth   = 2;
-  bctx.beginPath();
-  bctx.roundRect(bx, by, bw, bh, 8);
-  bctx.fill();
-  bctx.stroke();
-
-  // Roof
-  bctx.fillStyle = '#0ea5e9';
-  bctx.fillRect(bx + 10, by - 12, bw - 20, 14);
-
-  // Windows
-  bctx.fillStyle   = 'rgba(56,189,248,0.25)';
-  bctx.strokeStyle = '#38bdf8';
-  bctx.lineWidth   = 1;
-  for (var i = 0; i < 5; i++) {
-    bctx.strokeRect(bx + 20 + i * 32, by + 10, 24, 22);
-    bctx.fillRect(bx + 20 + i * 32, by + 10, 24, 22);
-  }
-
-  // Wheels
-  bctx.fillStyle   = '#334155';
-  bctx.strokeStyle = '#64748b';
-  bctx.lineWidth   = 1.5;
-  [[bx + 30, by + bh], [bx + bw - 30, by + bh]].forEach(function(coords) {
-    var wx = coords[0], wy = coords[1];
-    bctx.beginPath(); bctx.arc(wx, wy, 14, 0, Math.PI * 2); bctx.fill(); bctx.stroke();
-    bctx.strokeStyle = '#38bdf8';
-    bctx.beginPath(); bctx.arc(wx, wy, 7, 0, Math.PI * 2); bctx.stroke();
-  });
-
-  bctx.restore();
-
-  // HUD text
-  var spd = parseInt($('dSpeed').textContent) || 0;
-  bctx.fillStyle = '#64748b';
-  bctx.font      = '11px JetBrains Mono,monospace';
-  bctx.fillText('Speed: ' + spd + ' km/h', 10, 20);
-  bctx.fillText('Engine: ' + (dEngineOn ? 'ON' : 'OFF'), 10, 36);
-
-  // Motion lines
-  if (spd > 10) {
-    bctx.strokeStyle = 'rgba(56,189,248,0.3)';
-    bctx.lineWidth   = 1;
-    for (var j = 0; j < 5; j++) {
-      bctx.beginPath();
-      bctx.moveTo(cx - 120 - j * 20, cy - 20 + j * 10);
-      bctx.lineTo(cx - 90  - j * 20, cy - 20 + j * 10);
-      bctx.stroke();
-    }
-  }
-}
-
-async function loadFaceModels() {
-  var statusEl = $('faceStatus');
-  try {
-    await faceapi.nets.tinyFaceDetector.loadFromUri(
-      'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights'
-    );
-    faceModelsLoaded = true;
-    statusEl.textContent = 'Face AI: Ready ✓';
-    statusEl.className   = 'ok';
-  } catch(e) {
-    statusEl.textContent = 'Face AI: Unavailable (CDN blocked)';
-  }
-}
-
-async function dStartCam() {
-  if (!navigator.mediaDevices) { $('faceStatus').textContent = 'Camera not supported.'; return; }
-  try {
-    var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-    var video  = $('driverCam');
-    video.srcObject = stream;
-    driverStream    = stream;
-    video.addEventListener('loadedmetadata', function() {
-      var overlay    = $('driverFaceCanvas');
-      overlay.width  = video.videoWidth  || 640;
-      overlay.height = video.videoHeight || 480;
-      if (faceModelsLoaded) {
-        startFaceDet(video, overlay);
-      } else {
-        var w = setInterval(function() {
-          if (faceModelsLoaded) { clearInterval(w); startFaceDet(video, overlay); }
-        }, 600);
-      }
-    });
-  } catch(err) {
-    $('faceStatus').textContent = err.name === 'NotAllowedError'
-      ? 'Camera: Permission denied.'
-      : 'Camera error: ' + err.message;
-  }
-}
-
-function startFaceDet(video, overlay) {
-  if (faceDetInterval) clearInterval(faceDetInterval);
-  var ctx = overlay.getContext('2d');
-  faceDetInterval = setInterval(async function() {
-    if (video.readyState < 2) return;
-    try {
-      var dets = await faceapi.detectAllFaces(
-        video,
-        new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })
-      );
-      overlay.width  = video.videoWidth  || overlay.width;
-      overlay.height = video.videoHeight || overlay.height;
-      ctx.clearRect(0, 0, overlay.width, overlay.height);
-      var sx = overlay.clientWidth  / (video.videoWidth  || 1);
-      var sy = overlay.clientHeight / (video.videoHeight || 1);
-      dets.forEach(function(det, i) {
-        var b = det.box;
-        var x = b.x * sx, y = b.y * sy, w = b.width * sx, h = b.height * sy;
-        ctx.strokeStyle = '#22d3a0'; ctx.lineWidth = 2;
-        ctx.strokeRect(x, y, w, h);
-        var cs = 10;
-        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
-        [[x, y],[x+w, y],[x, y+h],[x+w, y+h]].forEach(function(pt) {
-          var px = pt[0], py = pt[1];
-          var dx = px === x ? 1 : -1;
-          var dy = py === y ? 1 : -1;
-          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + dx * cs, py); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py + dy * cs); ctx.stroke();
-        });
-        ctx.fillStyle = 'rgba(34,211,160,0.85)';
-        ctx.fillRect(x, y - 18, 62, 18);
-        ctx.fillStyle = '#000';
-        ctx.font      = 'bold 11px monospace';
-        ctx.fillText('Face ' + (i + 1), x + 4, y - 4);
+function updatePassengerBus(){
+  const b=load(K.bus,null),live=$('pLive');if(!b){live.className='live-dot off';live.textContent='NO DRIVER';return}
+  const age=Date.now()-b.ts,online=age<6000;live.className='live-dot'+(online?'':' off');live.textContent=online?'LIVE':'OFFLINE';
+  $('pStale').textContent=online?'':'Driver offline — showing last known position ('+hhmm(b.ts)+')';
+  $('pSpeed').textContent=Math.round(b.speed);$('pNext').textContent=b.nextStop;$('pEta').textContent=b.dwell>0?'At '+b.arrived:'ETA '+(+b.etaMin).toFixed(1)+' min';
+  $('pFree').textContent=SEATS-getPax().filter(p=>ACTIVE.includes(p.status)).length;$('pTemp').textContent=b.temp;
+  pMarker.setLatLng([b.lat,b.lng]);if($('pFollow').checked&&$('p-map').classList.contains('active'))pMap.panTo([b.lat,b.lng],{animate:true,duration:.8});
+  $('pTimeline').innerHTML=timelineHtml(b);
+  // personal notifications
+  if(b.seq!==lastSeq){
+    if(lastSeq!==-1){
+      const mine=getPax().filter(p=>p.owner===session.user);
+      mine.forEach(p=>{
+        if(p.status==='Booked'&&p.from===b.arrived){toast('🚍 Your bus has arrived at '+p.from+'! Show ticket '+p.ticket,'ok');beep()}
+        if(p.status==='Left'&&p.to===b.arrived&&!notified[p.id]){notified[p.id]=1;toast('📍 You have arrived at '+p.to+'. Thank you for riding!','ok')}
       });
-      var c = dets.length;
-      $('driverFaceCount').textContent = 'Faces detected: ' + c;
-      $('driverFacePill').textContent  = '👤 ' + c + ' face' + (c !== 1 ? 's' : '');
-    } catch(e) {}
-  }, 300);
-}
-
-function dStopCam() {
-  if (faceDetInterval) { clearInterval(faceDetInterval); faceDetInterval = null; }
-  if (driverStream)    { driverStream.getTracks().forEach(function(t) { t.stop(); }); driverStream = null; }
-  $('driverCam').srcObject = null;
-  var ov = $('driverFaceCanvas');
-  ov.getContext('2d').clearRect(0, 0, ov.width, ov.height);
-  $('driverFaceCount').textContent = 'Faces detected: 0';
-  $('driverFacePill').textContent  = '👤 0 faces';
-}
-
-function paxTab(name) {
-  var names = ['map','add','list','seats','chat','maplink'];
-  document.querySelectorAll('#passengerPage .tab').forEach(function(t, i) {
-    t.classList.toggle('active', names[i] === name);
-  });
-  document.querySelectorAll('#passengerPage .tab-panel').forEach(function(p) {
-    p.classList.remove('active');
-  });
-  $('tab-' + name).classList.add('active');
-  if (name === 'map'   && pMap) setTimeout(function() { pMap.invalidateSize(); }, 100);
-  if (name === 'list')          pLoadPassengers();
-  if (name === 'seats')         pLoadPassengers();
-  if (name === 'chat') {
-    renderChatMessages();
-    setTimeout(function() { var b = $('paxChatMessages'); if (b) b.scrollTop = b.scrollHeight; }, 50);
+    }
+    lastSeq=b.seq;
   }
+  getPax().filter(p=>p.owner===session.user&&ACTIVE.includes(p.status)).forEach(p=>{
+    const target=p.status==='Booked'?p.from:p.to,key=p.id+target+b.seq;
+    if(b.nextStop===target&&b.dwell===0&&b.etaMin<=1.5&&!notified[key]){notified[key]=1;toast('⏰ Bus is about 1 minute from '+target+'.','warn');beep()}
+  });
 }
+function calcFare(){const f=STOPS.findIndex(s=>s.n===$('pFrom').value),t=STOPS.findIndex(s=>s.n===$('pTo').value);if(f===t)return 0;return BASE_FARE+Math.abs(f-t)*PER_STOP+(+$('pLuggage').value||0)*LUGGAGE_FEE}
+function updateFare(){$('pFare').textContent='₹'+calcFare()}
+['pFrom','pTo','pLuggage'].forEach(i=>$(i).addEventListener('input',updateFare));
+$('pPhoto').onchange=e=>{
+  const file=e.target.files[0];if(!file)return;const r=new FileReader();
+  r.onload=()=>{const img=new Image();img.onload=()=>{const s=160/Math.max(img.width,img.height,160),c=document.createElement('canvas');c.width=Math.round(img.width*Math.min(1,s));c.height=Math.round(img.height*Math.min(1,s));c.getContext('2d').drawImage(img,0,0,c.width,c.height);uploadedPhoto=c.toDataURL('image/jpeg',.7);$('pPreview').src=uploadedPhoto;$('pPreview').style.display='block'};img.src=r.result};
+  r.readAsDataURL(file);
+};
+$('bBook').onclick=()=>{
+  const name=$('pName').value.trim(),seat=parseInt($('pSeat').value,10),from=$('pFrom').value,to=$('pTo').value;
+  if(!name)return toast('Enter a passenger name.','warn');
+  if(!(seat>=1&&seat<=SEATS))return toast('Pick a seat between 1 and '+SEATS+'.','warn');
+  if(from===to)return toast('Boarding stop and destination must differ.','warn');
+  const age=$('pAge').value;if(age&&(+age<1||+age>120))return toast('Enter a valid age.','warn');
+  const data=getPax();if(data.some(x=>ACTIVE.includes(x.status)&&+x.seat===seat))return toast('Seat '+seat+' is already taken.','err');
+  let ticket;do{ticket='TKT-'+(Math.floor(Math.random()*90000)+10000)}while(data.some(x=>x.ticket===ticket));
+  const p={id:Date.now(),ticket,owner:session.user,name,age:age||'—',gender:$('pGender').value,phone:$('pPhone').value.trim()||'—',email:$('pEmail').value.trim()||'—',from,to,seat,payment:$('pPayment').value,fare:calcFare(),luggage:$('pLuggage').value||'0',emergency:$('pEmergency').value.trim()||'—',notes:$('pNotes').value.trim(),time:new Date().toLocaleString(),status:'Booked',photo:uploadedPhoto};
+  data.push(p);if(!setPax(data))return;
+  logEv(`New booking ${ticket}: ${name}, seat ${seat}, ${from} → ${to}`);
+  ['pAge','pPhone','pEmail','pSeat','pEmergency','pNotes'].forEach(i=>$(i).value='');$('pLuggage').value='0';$('pPhoto').value='';$('pPreview').style.display='none';uploadedPhoto='';updateFare();
+  pRender();toast('Ticket booked! '+ticket,'ok');showTicket(p.id);
+};
+$('bNearest').onclick=()=>{
+  if(!navigator.geolocation)return toast('Geolocation not supported.','warn');
+  navigator.geolocation.getCurrentPosition(pos=>{const me={lat:pos.coords.latitude,lng:pos.coords.longitude};let best=0,bd=1e12;STOPS.forEach((s,i)=>{const d=hav(me,s);if(d<bd){bd=d;best=i}});$('pFrom').selectedIndex=best;updateFare();toast(`Nearest stop: ${STOPS[best].n} (${(bd/1000).toFixed(1)} km)`,'info')},e=>toast('Location error: '+e.message,'err'),{timeout:10000});
+};
+function pRender(){
+  if(!session||session.role!=='passenger')return;
+  const mine=getPax().filter(p=>p.owner===session.user).sort((a,b)=>b.id-a.id);
+  $('pCardsEmpty').style.display=mine.length?'none':'block';
+  $('pCards').innerHTML=mine.map(p=>`<div class="p-card"><div style="display:flex;gap:10px;align-items:center">${p.photo?`<img class="avatar" src="${esc(p.photo)}" alt="">`:'<div class="avatar">🧍</div>'}<div><b>${esc(p.name)}</b><div class="hint">${esc(p.age)} · ${esc(p.gender)}</div></div></div><div style="color:var(--accent);font-size:12px">📍 ${esc(p.from)} → ${esc(p.to)}</div><div class="hint">Seat <b>${esc(p.seat)}</b> · Luggage ${esc(p.luggage)} · Fare ₹${esc(p.fare)}</div><div style="display:flex;justify-content:space-between"><span class="badge ${p.payment==='Paid'?'badge-green':'badge-orange'}">${esc(p.payment)}</span><span class="badge ${statusBadge(p.status)}">${esc(p.status)}</span></div><div class="mono">${esc(p.ticket)}</div><div class="row-actions"><button class="btn btn-primary btn-xs" data-act="ticket" data-id="${p.id}">🎫 E-ticket</button>${p.payment==='Pending'&&ACTIVE.includes(p.status)?`<button class="btn btn-ok btn-xs" data-act="pay" data-id="${p.id}">Pay ₹${esc(p.fare)}</button>`:''}${p.status==='Booked'?`<button class="btn btn-danger btn-xs" data-act="cancel" data-id="${p.id}">Cancel</button>`:''}</div></div>`).join('');
+  drawSeats('pSeatRows');drawSeats('pBookSeatRows',{selected:+$('pSeat').value});
+  $('pFree').textContent=SEATS-getPax().filter(p=>ACTIVE.includes(p.status)).length;
+}
+$('bSos').onclick=()=>{
+  if(!confirm('Send an SOS alert to the driver?'))return;
+  const mine=getPax().find(p=>p.owner===session.user&&p.status==='Boarded');
+  addAlert('sos','SOS from '+session.user+(mine?' (seat '+mine.seat+')':''),session.user);sysChat('🆘 SOS raised by '+session.user);toast('SOS sent to the driver.','ok');
+};
+function showTicket(id){
+  const p=getPax().find(x=>x.id===id);if(!p)return;
+  const rows=[['Ticket',p.ticket],['Passenger',p.name],['Seat',p.seat],['From',p.from],['To',p.to],['Fare','₹'+p.fare+' ('+p.payment+')'],['Status',p.status],['Booked',p.time]];
+  $('ticketBody').innerHTML=rows.map(r=>`<div class="ticket-line"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('');
+  const q=$('ticketQr');q.innerHTML='';
+  try{const qr=qrcode(0,'M');qr.addData(p.ticket);qr.make();q.innerHTML=qr.createSvgTag(5,0)}catch(e){q.innerHTML='<b style="color:#000;font-family:monospace">'+esc(p.ticket)+'</b>'}
+  $('ticketModal').classList.add('show');
+}
+function closeTicket(){$('ticketModal').classList.remove('show')}
+$('ticketModal').addEventListener('click',e=>{if(e.target.id==='ticketModal')closeTicket()});
+
+/* share location */
+$('getLocationBtn').onclick=()=>{
+  const btn=$('getLocationBtn'),st=$('mapLinkStatus');btn.disabled=true;btn.textContent='⏳ Getting location…';
+  const done=()=>{btn.disabled=false;btn.textContent='🔄 Refresh Location'};
+  if(!navigator.geolocation){st.textContent='❌ Geolocation not supported.';return done()}
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const lat=pos.coords.latitude.toFixed(6),lng=pos.coords.longitude.toFixed(6);lastMapLinkUrl='https://www.google.com/maps?q='+lat+','+lng;
+    $('mapLinkAnchor').href=lastMapLinkUrl;$('mapLinkAnchor').textContent=lastMapLinkUrl;$('mapLinkCoords').textContent='Lat '+lat+', Lng '+lng+(pos.coords.accuracy?' · ±'+Math.round(pos.coords.accuracy)+' m':'');
+    $('mapLinkResult').style.display='block';st.textContent='✅ Location found';done();
+  },err=>{st.textContent=['','❌ Permission denied.','❌ Position unavailable.','❌ Timed out.'][err.code]||'❌ Could not get location.';done()},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+};
+$('bCopy').onclick=()=>{if(!lastMapLinkUrl)return;navigator.clipboard.writeText(lastMapLinkUrl).then(()=>toast('Link copied','ok')).catch(()=>prompt('Copy this link:',lastMapLinkUrl))};
+$('bShare').onclick=()=>{if(!lastMapLinkUrl)return;if(navigator.share)navigator.share({title:'My location',url:lastMapLinkUrl}).catch(()=>{});else $('bCopy').click()};
+
+/* ============ global actions & sync ============ */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const id=+b.dataset.id;
+  switch(b.dataset.act){
+    case 'board':setStatus(id,'Boarded','Boarded');break;
+    case 'left':setStatus(id,'Left','Dropped off');break;
+    case 'cancel':if(confirm('Cancel this ticket?'))setStatus(id,'Cancelled','Cancelled');break;
+    case 'ticket':showTicket(id);break;
+    case 'pay':{const d=getPax(),p=d.find(x=>x.id===id);if(p){p.payment='Paid';setPax(d);logEv('Payment received '+p.ticket);pRender();toast('Payment recorded (demo — no real transaction).','ok')}break}
+    case 'resolve':{const a=load(K.alerts,[]),x=a.find(y=>y.id===+b.dataset.id||String(y.id)===b.dataset.id);if(x){x.resolved=true;save(K.alerts,a);renderAlerts(false)}break}
+  }
+});
+window.addEventListener('storage',e=>{
+  if(!session)return;
+  if(e.key===K.pax){session.role==='driver'?dRenderPax():pRender()}
+  else if(e.key===K.chat)renderChat();
+  else if(e.key===K.alerts)renderAlerts(true);
+  else if(e.key===K.log)renderLog();
+  else if(e.key===K.bus&&session.role==='passenger')updatePassengerBus();
+});
+function stopAll(){[tickTimer,faceTimer].forEach(t=>t&&clearInterval(t));dStopCam();if(watchId!==null)navigator.geolocation.clearWatch(watchId);if(pWatchId!==null)navigator.geolocation.clearWatch(pWatchId)}
+window.addEventListener('beforeunload',()=>{if(driverStream)driverStream.getTracks().forEach(t=>t.stop())});
+window.addEventListener('resize',()=>{if(session&&session.role==='driver')drawCharts()});
+
+function initApp(){session.role==='driver'?startDriver():startPassenger()}
+show('loginPage');
+if(session&&session.user&&session.role)initApp();
 </script>
 </body>
 </html>
